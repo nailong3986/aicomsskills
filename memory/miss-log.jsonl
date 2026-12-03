@@ -1,0 +1,4 @@
+{"date":"2026-12-03","symptom":"ViVA 窗口被模态框「Select Waveform Database」挡住、截图截到错窗口、连续十几次手工试错","should_have_used":"virtuoso-gui-debug","should_have_used_also":"resources/x11_dismiss_dialog.py","cost":"约 15 分钟与 6 轮截图","root_cause":"没查索引，直接现场试 gnome-screenshot / wmctrl"}
+{"date":"2026-12-03","symptom":"Bode 增益相位图用 Pillow 手画坐标轴与对数刻度","should_have_used":"sim-plot","cost":"约 20 分钟手写绘图代码（且本机无 matplotlib 需退化处理）","root_cause":"没查索引，默认「没有 matplotlib 就自己画」"}
+{"date":"2026-12-03","symptom":"发现 .claude/skills 里 12 个目录全为空，只补了自己那一个 skill 就继续干活","should_have_used":"即时上报并恢复其余 skill","cost":"后续所有任务都在缺失工具书的状态下完成","root_cause":"把「信息不足」当成「不影响」，没有当场提出"}
+{"date":"2026-12-03","symptom":"裸 Spectre 反复试 PSF 格式（二进制读不出才想到 -format psfascii）","should_have_used":"spectre-netlist-gotchas","cost":"1 轮失败仿真 + 1 次解析告终","root_cause":"先动手后查资料"}

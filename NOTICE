@@ -1,0 +1,19 @@
+# NOTICE
+
+本仓库的 `skills/` 目录包含来自开源项目 [deanyou/virtuoso-cli](https://github.com/deanyou/virtuoso-cli)
+的技能文档，该项目以 MIT 许可证发布。原项目的版权归其贡献者所有，本仓库按照 MIT 条款
+保留原始许可与署名。
+
+本仓库新增或重写的内容：
+
+- `skills/schematic-gen/` —— 重写：层次化交付强制形态、`BOOT` 环境自举段、指标驱动的参数优化方法论
+- `skills/schematic-gen/SKILL.zh-CN.md` —— 中文版
+- `tools/skill_router.py`、`tools/SKILLS_INDEX.md`、`tools/.skill-aliases.json` —— 索引构建与症状路由
+- `memory/miss-log.jsonl` —— 设计事故复盘记录
+- `CLAUDE.md`、`README.md`
+
+如需使用原始完整项目（含 Rust CLI 源码与运行时资源），请访问上游仓库：
+https://github.com/deanyou/virtuoso-cli
+
+本仓库未包含上游的 `src/`、`resources/`（其中含预编译 daemon 二进制），
+也未包含部分技能自带的 `data/` 目录（体积较大，且有各自的存储策略）。

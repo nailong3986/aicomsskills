@@ -1,0 +1,14 @@
+# 凭据与密钥 —— 永不入库
+*.key
+*.pem
+gh_key*
+vm_key*
+.env
+
+# 生成物与缓存
+__pycache__/
+*.pyc
+*.sqlite3
+*.db
+.skills-index.json
+*.log
