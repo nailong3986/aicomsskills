@@ -12,3 +12,5 @@ __pycache__/
 *.db
 .skills-index.json
 *.log
+# 技能自带的参考数据（体积大，不入库）
+skills/*/data/

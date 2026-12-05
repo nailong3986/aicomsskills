@@ -375,6 +375,32 @@ nch_lvt m1 (d g s b) nch_lvt w=1u l=0.18u
    进程终态是什么。
 
 ---
+## 10. `vcli sim netlist --recreate` Drops the Analyses
+
+### Problem
+After re-netlisting a testbench, `spectre` runs to `0 errors` but **no `*.ac` / `*.tran` file appears** — only `dcOp.dc` if you added it.
+
+### Root Cause
+`--recreate` regenerates the netlist from the **schematic**: devices, subckt, sources, and the `simulatorOptions ... temp=27` line. The analyses (`dc`, `ac`, `tran`) live in **ADE state**, not in the schematic, so they are not written into the regenerated `input.scs`.
+
+Verify before running:
+```bash
+grep -nE "^(dcOp|ac|tran|noise)" input.scs   # empty → no analyses
+```
+
+### Fix — append them yourself
+```bash
+grep -q "^dcOp" input.scs || echo "dcOp dc" >> input.scs
+grep -qE "^ac " input.scs || echo "ac ac start=1 stop=1e10 dec=20" >> input.scs
+# tran example: echo "tran tran stop=20u" >> input.scs
+```
+Then the PSF names follow the analysis names you chose (`acRun.ac` vs `ac.ac`), so glob `*.ac` rather than a fixed name when parsing.
+
+### Related
+- A hand-patched netlist is **exploration only**; the fix must land in the schematic and be re-netlisted (see `schematic-gen` §11).
+- The include-path trap in §8 applies on every re-netlist too.
+
+---
 ## Quick Reference: Spectre Help
 
 ```bash
