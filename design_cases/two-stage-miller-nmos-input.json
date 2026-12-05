@@ -1,0 +1,310 @@
+{
+ "case_id": "two-stage-miller-nmos-input",
+ "date": "2026-12-04",
+ "pdk": "tsmc18rf",
+ "vdd_v": 1.8,
+ "cl_pf": 10,
+ "vcm_v": 0.9,
+ "topology_family": "NMOS diff pair + PMOS current-mirror load + PMOS common-source 2nd stage + NMOS mirror bias + Miller Cc",
+ "ports": [
+  "VINP",
+  "VINN",
+  "IBIAS",
+  "VOUT"
+ ],
+ "targets": {
+  "gain_db": {
+   "min": 70
+  },
+  "ugf_mhz": {
+   "min": 5
+  },
+  "pm_deg": {
+   "min": 60
+  },
+  "power_uw": {
+   "max": 600
+  },
+  "vout_v": {
+   "min": 0.4,
+   "max": 1.1
+  }
+ },
+ "corners": [
+  "tt/27/1.8",
+  "ss/125/1.62",
+  "ss/-40/1.62",
+  "ff/-40/1.98",
+  "ff/125/1.98",
+  "sf/27/1.8",
+  "fs/27/1.8"
+ ],
+ "start_sizes": {
+  "M1_M2": "16u/0.8u",
+  "M3_M4": "4u/0.8u",
+  "M5": "8u/0.8u",
+  "M6": "28u/0.8u",
+  "M7": "75u/0.8u",
+  "M0": "4u/0.8u",
+  "Cc_pf": 2
+ },
+ "final_sizes": {
+  "M1_M2": "22u/0.8u",
+  "M3_M4": "4u/0.8u",
+  "M5": "8u/0.8u",
+  "M6": "80u/0.8u",
+  "M7": "80u/0.8u",
+  "M0": "4u/0.8u",
+  "Cc_pf": 5
+ },
+ "iterations": [
+  {
+   "step": 1,
+   "change": "initial sizes (M6 28u / M7 75u, Cc 2p)",
+   "note": "M7 镜比 18.7 倍把输出拉到 0.03 V，增益只剩 31 dB",
+   "worst": {
+    "min_gain_db": 31.2,
+    "min_ugf_mhz": null,
+    "min_pm_deg": null,
+    "max_power_uw": 189
+   },
+   "status": "FAIL"
+  },
+  {
+   "step": 2,
+   "change": "M6/M7 28/75 -> 40/40",
+   "note": "输出回到 0.713 V，增益 79.7 dB，但 PM 只有 32.8 度",
+   "worst": {
+    "min_gain_db": 79.69,
+    "min_ugf_mhz": null,
+    "min_pm_deg": 32.8,
+    "max_power_uw": 242
+   },
+   "status": "FAIL"
+  },
+  {
+   "step": 3,
+   "change": "Cc 2p -> 4p",
+   "note": "PM 升到 45.3 度，仍低于 60",
+   "worst": {
+    "min_gain_db": 79.69,
+    "min_ugf_mhz": 5.0,
+    "min_pm_deg": 45.3,
+    "max_power_uw": 242
+   },
+   "status": "FAIL"
+  },
+  {
+   "step": 4,
+   "change": "M6/M7 40/40 -> 80/80 (Cc=4p)",
+   "note": "第二极点抬高，PM 62.2 度；功耗 428 uW",
+   "worst": {
+    "min_gain_db": 79.71,
+    "min_ugf_mhz": 7.07,
+    "min_pm_deg": 62.2,
+    "max_power_uw": 428
+   },
+   "status": "PASS"
+  },
+  {
+   "step": 5,
+   "change": "Cc 4p -> 5p",
+   "note": "PM 升到 66 度，但 UGF 掉到 4.83 MHz",
+   "worst": {
+    "min_gain_db": 75.37,
+    "min_ugf_mhz": 4.83,
+    "min_pm_deg": 64.7,
+    "max_power_uw": 466
+   },
+   "status": "FAIL"
+  },
+  {
+   "step": 6,
+   "change": "M1/M2 16u -> 22u (Cc=5p)",
+   "note": "gm1 提高把 UGF 拉回 5.04 MHz，7 corner 全 PASS",
+   "worst": {
+    "min_gain_db": 75.32,
+    "min_ugf_mhz": 5.04,
+    "min_pm_deg": 64.0,
+    "max_power_uw": 466
+   },
+   "status": "PASS"
+  },
+  {
+   "step": 7,
+   "change": "recompute from saved PSF",
+   "note": "closed-loop data check",
+   "psf": "simdata/cn",
+   "worst": {
+    "min_gain_db": 75.32,
+    "min_ugf_mhz": 5.037,
+    "min_pm_deg": 64.0,
+    "max_power_uw": 466.4
+   },
+   "status": "PASS",
+   "slew": {
+    "sr_plus_vus": 3.11,
+    "sr_minus_vus": 0.91
+   }
+  }
+ ],
+ "outcome": {
+  "status": "PASS",
+  "min_gain_db": 75.32,
+  "min_ugf_mhz": 5.037,
+  "min_pm_deg": 64.0,
+  "max_power_uw": 466.4,
+  "vout_range_v": [
+   0.447,
+   1.015
+  ]
+ },
+ "artifacts": [
+  "reports/两级Miller运放设计交付.md",
+  "simdata/opamp_n_tb.scs",
+  "figures/ndut3.png",
+  "figures/ntb3.png"
+ ],
+ "lessons": [
+  "第二级镜比（M7/M0）决定输出直流点：18.7 倍直接把 vout 拉到 0.03 V，增益只剩 31 dB",
+  "Cc 是 PM 的旋钮但会吃 UGF：Cc 2p->5p 把 PM 从 32.8 抬到 66，同时 UGF 从 10.6 掉到 4.83",
+  "抬第二极点靠同时放大 M6/M7（保持输出电平），比单纯加 Cc 有效",
+  "UGF 不够时加宽输入对（gm1 上升）比减 Cc 更安全，因为不牺牲 PM"
+ ],
+ "tran": {
+  "sr_plus_vus": 3.11,
+  "sr_minus_vus": 0.91
+ },
+ "corners_latest": {
+  "ff/-40/1.98": {
+   "gain_db": 75.32,
+   "f_3db_khz": 1.2,
+   "ugf_mhz": 6.862,
+   "pm_deg": 64.8,
+   "vout_v": 0.842,
+   "idd_ua": 233.0,
+   "power_uw": 461.1,
+   "phase_dc_deg": -0.0,
+   "verdict": {
+    "gain_db": "PASS",
+    "ugf_mhz": "PASS",
+    "pm_deg": "PASS",
+    "power_uw": "PASS",
+    "vout_v": "PASS"
+   }
+  },
+  "ff/125/1.98": {
+   "gain_db": 75.56,
+   "f_3db_khz": 0.9,
+   "ugf_mhz": 5.167,
+   "pm_deg": 66.5,
+   "vout_v": 1.015,
+   "idd_ua": 236.0,
+   "power_uw": 466.4,
+   "phase_dc_deg": -0.1,
+   "verdict": {
+    "gain_db": "PASS",
+    "ugf_mhz": "PASS",
+    "pm_deg": "PASS",
+    "power_uw": "PASS",
+    "vout_v": "PASS"
+   }
+  },
+  "fs/27/1.8": {
+   "gain_db": 76.93,
+   "f_3db_khz": 0.9,
+   "ugf_mhz": 6.003,
+   "pm_deg": 64.4,
+   "vout_v": 0.864,
+   "idd_ua": 234.0,
+   "power_uw": 421.3,
+   "phase_dc_deg": -0.1,
+   "verdict": {
+    "gain_db": "PASS",
+    "ugf_mhz": "PASS",
+    "pm_deg": "PASS",
+    "power_uw": "PASS",
+    "vout_v": "PASS"
+   }
+  },
+  "sf/27/1.8": {
+   "gain_db": 77.38,
+   "f_3db_khz": 0.8,
+   "ugf_mhz": 5.94,
+   "pm_deg": 65.9,
+   "vout_v": 0.601,
+   "idd_ua": 243.0,
+   "power_uw": 437.5,
+   "phase_dc_deg": -0.1,
+   "verdict": {
+    "gain_db": "PASS",
+    "ugf_mhz": "PASS",
+    "pm_deg": "PASS",
+    "power_uw": "PASS",
+    "vout_v": "PASS"
+   }
+  },
+  "ss/-40/1.62": {
+   "gain_db": 78.04,
+   "f_3db_khz": 0.9,
+   "ugf_mhz": 6.884,
+   "pm_deg": 64.0,
+   "vout_v": 0.447,
+   "idd_ua": 244.0,
+   "power_uw": 394.5,
+   "phase_dc_deg": -0.1,
+   "verdict": {
+    "gain_db": "PASS",
+    "ugf_mhz": "PASS",
+    "pm_deg": "PASS",
+    "power_uw": "PASS",
+    "vout_v": "PASS"
+   }
+  },
+  "ss/125/1.62": {
+   "gain_db": 78.21,
+   "f_3db_khz": 0.6,
+   "ugf_mhz": 5.037,
+   "pm_deg": 66.1,
+   "vout_v": 0.648,
+   "idd_ua": 242.0,
+   "power_uw": 391.9,
+   "phase_dc_deg": -0.1,
+   "verdict": {
+    "gain_db": "PASS",
+    "ugf_mhz": "PASS",
+    "pm_deg": "PASS",
+    "power_uw": "PASS",
+    "vout_v": "PASS"
+   }
+  },
+  "tt/27/1.8": {
+   "gain_db": 79.76,
+   "f_3db_khz": 0.6,
+   "ugf_mhz": 6.003,
+   "pm_deg": 64.9,
+   "vout_v": 0.735,
+   "idd_ua": 238.0,
+   "power_uw": 428.7,
+   "phase_dc_deg": -0.1,
+   "verdict": {
+    "gain_db": "PASS",
+    "ugf_mhz": "PASS",
+    "pm_deg": "PASS",
+    "power_uw": "PASS",
+    "vout_v": "PASS"
+   }
+  }
+ },
+ "worst_latest": {
+  "min_gain_db": 75.32,
+  "min_ugf_mhz": 5.037,
+  "min_pm_deg": 64.0,
+  "max_power_uw": 466.4,
+  "vout_range_v": [
+   0.447,
+   1.015
+  ],
+  "status": "PASS"
+ }
+}

@@ -1,0 +1,277 @@
+{
+ "case_id": "diode-load-diffamp",
+ "date": "2026-12-04",
+ "pdk": "tsmc18rf",
+ "vdd_v": 1.8,
+ "cl_pf": 10.0,
+ "vcm_v": 0.7,
+ "topology_family": "MOS 二极管负载差分对（单级）+ 输出泄放电流源；NMOS 偏置镜，testbench 给 10 µA 理想参考",
+ "ports": [
+  "vin",
+  "vip",
+  "vout"
+ ],
+ "targets": {
+  "gain_db": {
+   "min": 9.5
+  },
+  "ugf_mhz": {
+   "min": 1.0
+  },
+  "pm_deg": {
+   "min": 60
+  },
+  "power_uw": {
+   "max": 600
+  },
+  "vout_v": {
+   "min": 0.7,
+   "max": 1.1
+  }
+ },
+ "corners": [
+  "tt/27/1.8",
+  "ss/125/1.62",
+  "ss/-40/1.62",
+  "ff/-40/1.98",
+  "ff/125/1.98",
+  "sf/27/1.8",
+  "fs/27/1.8"
+ ],
+ "start_sizes": {
+  "M1_M2_PMOS_input": "180u/0.8u",
+  "M3_M4_NMOS_diode": "0.875u/4u",
+  "M5_tail": "8u/0.8u",
+  "M0_bias": "4u/0.8u",
+  "compensation": "单级，无密勒电容"
+ },
+ "final_sizes": {
+  "M1_M2_PMOS_input": "180u/0.8u",
+  "M3_M4_NMOS_diode": "1.0u/4u",
+  "M5_tail": "8u/0.8u",
+  "M0_bias": "4u/0.8u",
+  "M10_bleed_mirror": "2u/0.8u",
+  "M9_bleed_diode": "2u/2u",
+  "M8_bleed_sink": "1.5u/2u"
+ },
+ "iterations": [
+  {
+   "step": 1,
+   "change": "初始设计（W3=0.875u，无泄放）",
+   "note": "原始 7 corner 签核",
+   "psf": "simdata/signoff",
+   "worst": {
+    "min_gain_db": -0.09,
+    "min_ugf_mhz": 1.379,
+    "min_pm_deg": 107.6,
+    "max_power_uw": 60.2
+   },
+   "status": "FAIL"
+  },
+  {
+   "step": 2,
+   "change": "VCM 0.70 -> 0.63（随电源缩放）",
+   "note": "热角 -0.09 -> -12.06 dB，输出仍 1.149 V；证明问题在输出侧、不在输入共模",
+   "worst": {
+    "min_gain_db": -12.06,
+    "min_ugf_mhz": null,
+    "min_pm_deg": null,
+    "max_power_uw": 54
+   },
+   "status": "FAIL"
+  },
+  {
+   "step": 3,
+   "change": "敏感度分解（单因素 vs 叠加）",
+   "note": "只改温度 9.81 / 只改电源 9.82 / 只改工艺 10.32；温度+电源 -4.03、工艺+温度 6.91、三者叠加 -12.06。单端输出直流点由 PMOS/NMOS 强度比决定，叠加后越过临界点（M2 进线性区）",
+   "worst": {
+    "min_gain_db": -4.03,
+    "min_ugf_mhz": null,
+    "min_pm_deg": null,
+    "max_power_uw": 54
+   },
+   "status": "FAIL"
+  },
+  {
+   "step": 4,
+   "change": "纯尺寸扫描（W1 120-900 / W3 0.6-2.2 / W5 8-20 / VCM 0.45-0.75）",
+   "note": "热角要大 W3（把输出从轨上拉下来）、冷角要小 W3（保住 Vov4），方向相反；最优折中 min 仅 7.9-8.4 dB，达不到 9.5 -> 尺寸无解，必须改结构",
+   "worst": {
+    "min_gain_db": 7.89,
+    "min_ugf_mhz": 1.5,
+    "min_pm_deg": 107.0,
+    "max_power_uw": 60
+   },
+   "status": "FAIL"
+  },
+  {
+   "step": 5,
+   "change": "加输出泄放电流源 M10/M9/M8 + M3/M4 加宽到 1.0u",
+   "note": "从原理图重新 netlist 后 7 corner 复验",
+   "psf": "simdata/signoff",
+   "worst": {
+    "min_gain_db": 9.86,
+    "min_ugf_mhz": 1.19,
+    "min_pm_deg": 105.3,
+    "max_power_uw": 70.4
+   },
+   "status": "PASS"
+  }
+ ],
+ "outcome": {
+  "status": "PASS",
+  "note": "整改后 7/7 corner 全 PASS；整改前 3/7 失败",
+  "min_gain_db": 9.86,
+  "min_ugf_mhz": 1.19,
+  "min_pm_deg": 105.3,
+  "max_power_uw": 70.4,
+  "vout_range_v": [
+   0.76,
+   0.948
+  ]
+ },
+ "artifacts": [
+  "signoff/整改方案B.md",
+  "signoff/签核报告.md",
+  "figures/sch_fixed_crop.png"
+ ],
+ "lessons": [
+  "单端二极管负载没有 CMFB：输出直流点由 PMOS 输入对与 NMOS 负载的强度比决定，对 corner 天然敏感",
+  "纯尺寸存在硬冲突：热角要大 W3 压输出、冷角要小 W3 保 Vov4，最优折中仅 7.9-8.4 dB",
+  "输入共模随电源缩放（0.70->0.63）无效（-0.09 -> -12.06），因为根因在输出侧",
+  "泄放电流源（M10->M9->M8，约 3.75 uA）同时抬高增益与拉低输出直流点，一次解决两个失效机制",
+  "整改后增益余量仅 0.36 dB、Vout 距下限 60 mV，量产口径应再留 1 dB"
+ ],
+ "corners_latest": {
+  "ff/-40/1.98": {
+   "gain_db": 9.86,
+   "f_3db_khz": 611.9,
+   "ugf_mhz": 1.806,
+   "pm_deg": 108.8,
+   "vout_v": 0.76,
+   "idd_ua": 35.0,
+   "power_uw": 69.7,
+   "phase_dc_deg": -0.0,
+   "verdict": {
+    "gain_db": "PASS",
+    "ugf_mhz": "PASS",
+    "pm_deg": "PASS",
+    "power_uw": "PASS",
+    "vout_v": "PASS"
+   }
+  },
+  "ff/125/1.98": {
+   "gain_db": 11.62,
+   "f_3db_khz": 383.3,
+   "ugf_mhz": 1.411,
+   "pm_deg": 105.3,
+   "vout_v": 0.825,
+   "idd_ua": 36.0,
+   "power_uw": 70.4,
+   "phase_dc_deg": -0.0,
+   "verdict": {
+    "gain_db": "PASS",
+    "ugf_mhz": "PASS",
+    "pm_deg": "PASS",
+    "power_uw": "PASS",
+    "vout_v": "PASS"
+   }
+  },
+  "fs/27/1.8": {
+   "gain_db": 10.65,
+   "f_3db_khz": 483.2,
+   "ugf_mhz": 1.576,
+   "pm_deg": 107.1,
+   "vout_v": 0.8,
+   "idd_ua": 35.0,
+   "power_uw": 62.9,
+   "phase_dc_deg": -0.0,
+   "verdict": {
+    "gain_db": "PASS",
+    "ugf_mhz": "PASS",
+    "pm_deg": "PASS",
+    "power_uw": "PASS",
+    "vout_v": "PASS"
+   }
+  },
+  "sf/27/1.8": {
+   "gain_db": 11.21,
+   "f_3db_khz": 456.2,
+   "ugf_mhz": 1.596,
+   "pm_deg": 106.1,
+   "vout_v": 0.88,
+   "idd_ua": 35.0,
+   "power_uw": 63.1,
+   "phase_dc_deg": -0.0,
+   "verdict": {
+    "gain_db": "PASS",
+    "ugf_mhz": "PASS",
+    "pm_deg": "PASS",
+    "power_uw": "PASS",
+    "vout_v": "PASS"
+   }
+  },
+  "ss/-40/1.62": {
+   "gain_db": 10.27,
+   "f_3db_khz": 556.2,
+   "ugf_mhz": 1.729,
+   "pm_deg": 107.9,
+   "vout_v": 0.858,
+   "idd_ua": 34.0,
+   "power_uw": 55.7,
+   "phase_dc_deg": -0.0,
+   "verdict": {
+    "gain_db": "PASS",
+    "ugf_mhz": "PASS",
+    "pm_deg": "PASS",
+    "power_uw": "PASS",
+    "vout_v": "PASS"
+   }
+  },
+  "ss/125/1.62": {
+   "gain_db": 11.03,
+   "f_3db_khz": 348.2,
+   "ugf_mhz": 1.19,
+   "pm_deg": 106.7,
+   "vout_v": 0.948,
+   "idd_ua": 35.0,
+   "power_uw": 56.4,
+   "phase_dc_deg": -0.0,
+   "verdict": {
+    "gain_db": "PASS",
+    "ugf_mhz": "PASS",
+    "pm_deg": "PASS",
+    "power_uw": "PASS",
+    "vout_v": "PASS"
+   }
+  },
+  "tt/27/1.8": {
+   "gain_db": 11.0,
+   "f_3db_khz": 468.3,
+   "ugf_mhz": 1.596,
+   "pm_deg": 106.4,
+   "vout_v": 0.84,
+   "idd_ua": 35.0,
+   "power_uw": 63.0,
+   "phase_dc_deg": -0.0,
+   "verdict": {
+    "gain_db": "PASS",
+    "ugf_mhz": "PASS",
+    "pm_deg": "PASS",
+    "power_uw": "PASS",
+    "vout_v": "PASS"
+   }
+  }
+ },
+ "worst_latest": {
+  "min_gain_db": 9.86,
+  "min_ugf_mhz": 1.19,
+  "min_pm_deg": 105.3,
+  "max_power_uw": 70.4,
+  "vout_range_v": [
+   0.76,
+   0.948
+  ],
+  "status": "PASS"
+ }
+}

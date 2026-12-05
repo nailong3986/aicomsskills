@@ -1,0 +1,213 @@
+{
+ "case_id": "ota5t-single-stage",
+ "date": "2026-12-05",
+ "pdk": "tsmc18rf",
+ "vdd_v": 1.8,
+ "cl_pf": 10.0,
+ "vcm_v": 0.9,
+ "topology_family": "五管 OTA：NMOS 差分输入对 + PMOS 电流镜负载 + NMOS 尾电流源（单级，无第二级、无密勒电容）",
+ "ports": [
+  "INP",
+  "INN",
+  "OUT",
+  "IBIAS"
+ ],
+ "targets": {
+  "gain_db": {
+   "min": 40
+  },
+  "ugf_mhz": {
+   "min": 5.0
+  },
+  "pm_deg": {
+   "min": 60
+  },
+  "power_uw": {
+   "max": 300
+  },
+  "vout_v": {
+   "min": 0.4,
+   "max": 1.1
+  }
+ },
+ "corners": [
+  "tt/27/1.8",
+  "ss/125/1.62",
+  "ss/-40/1.62",
+  "ff/-40/1.98",
+  "ff/125/1.98",
+  "sf/27/1.8",
+  "fs/27/1.8"
+ ],
+ "start_sizes": {
+  "M1_M2_NMOS_input": "16u/0.8u",
+  "M3_M4_PMOS_mirror": "4u/2u",
+  "M5_NMOS_tail": "8u/0.8u",
+  "M0_bias_diode": "4u/0.8u"
+ },
+ "final_sizes": {
+  "M1_M2_NMOS_input": "24u/0.8u",
+  "M3_M4_PMOS_mirror": "4u/2u",
+  "M5_NMOS_tail": "16u/0.8u",
+  "M0_bias_diode": "4u/0.8u"
+ },
+ "iterations": [
+  {
+   "step": 1,
+   "change": "初始建图（M1/M2=16u，M5=8u，CL=10p）",
+   "note": "DC 正常：ibias 0.546 V、out 0.942 V、Idd 30 µA；AC 相位 180° —— VINP 接在反相端（M2 侧）",
+   "worst": {
+    "min_gain_db": 45.21,
+    "min_ugf_mhz": 3.06,
+    "min_pm_deg": 88.8,
+    "max_power_uw": 54
+   },
+   "status": "FAIL"
+  },
+  {
+   "step": 2,
+   "change": "INP/INN 交换：INP→M1（二极管侧），INN→M2",
+   "note": "相位翻回 0°，VINP 成为非反相输入，命名与行为一致",
+   "worst": {
+    "min_gain_db": 45.21,
+    "min_ugf_mhz": 3.06,
+    "min_pm_deg": 88.8,
+    "max_power_uw": 54
+   },
+   "status": "FAIL"
+  },
+  {
+   "step": 3,
+   "change": "7 corner（16u 输入 / 8u 尾）",
+   "note": "增益 42.8–45.2 dB、PM 88.8–89.0°、功耗 49–59 µW，但 UGF 2.53–3.56 MHz 全不达标",
+   "worst": {
+    "min_gain_db": 42.84,
+    "min_ugf_mhz": 2.53,
+    "min_pm_deg": 88.8,
+    "max_power_uw": 59
+   },
+   "status": "FAIL"
+  },
+  {
+   "step": 4,
+   "change": "尾电流加倍（M5 8u→16u）+ 输入对 24u",
+   "note": "UGF 升到 5.8 MHz；但热角 ss/125 增益塌到 27.8 dB、UGF 4.30；ff/125 UGF 4.96（差 0.04）",
+   "worst": {
+    "min_gain_db": 27.82,
+    "min_ugf_mhz": 4.3,
+    "min_pm_deg": 88.1,
+    "max_power_uw": 98
+   },
+   "status": "FAIL"
+  },
+  {
+   "step": 5,
+   "change": "镜像 L 2u -> 4u（想靠 ro 补增益）",
+   "note": "全崩：ss/125 out 0.19 V、增益 -27.8 dB；已回退 2u。证明镜像 L 不是可用旋钮",
+   "worst": {
+    "min_gain_db": -27.85,
+    "min_ugf_mhz": 0.0,
+    "min_pm_deg": 0.0,
+    "max_power_uw": 98
+   },
+   "status": "FAIL"
+  }
+ ],
+ "corners_latest": {
+  "tt/27/1.8": {
+   "gain_db": 44.08,
+   "ugf_mhz": 5.84,
+   "pm_deg": 88.2,
+   "out_v": 0.745,
+   "power_uw": 91,
+   "verdict": "PASS"
+  },
+  "ss/125/1.62": {
+   "gain_db": 27.82,
+   "ugf_mhz": 4.3,
+   "pm_deg": 90.8,
+   "out_v": 0.504,
+   "power_uw": 83,
+   "verdict": "FAIL:gain,ugf"
+  },
+  "ss/-40/1.62": {
+   "gain_db": 41.61,
+   "ugf_mhz": 6.89,
+   "pm_deg": 88.3,
+   "out_v": 0.522,
+   "power_uw": 83,
+   "verdict": "PASS"
+  },
+  "ff/-40/1.98": {
+   "gain_db": 43.65,
+   "ugf_mhz": 6.84,
+   "pm_deg": 88.1,
+   "out_v": 0.992,
+   "power_uw": 97,
+   "verdict": "PASS"
+  },
+  "ff/125/1.98": {
+   "gain_db": 43.02,
+   "ugf_mhz": 4.96,
+   "pm_deg": 88.3,
+   "out_v": 0.978,
+   "power_uw": 98,
+   "verdict": "FAIL:ugf"
+  },
+  "sf/27/1.8": {
+   "gain_db": 44.27,
+   "ugf_mhz": 5.83,
+   "pm_deg": 88.3,
+   "out_v": 0.772,
+   "power_uw": 92,
+   "verdict": "PASS"
+  },
+  "fs/27/1.8": {
+   "gain_db": 42.01,
+   "ugf_mhz": 5.8,
+   "pm_deg": 88.3,
+   "out_v": 0.72,
+   "power_uw": 89,
+   "verdict": "PASS"
+  }
+ },
+ "outcome": {
+  "status": "FAIL",
+  "reason": "ss/125 增益 27.82 dB（<40）且 UGF 4.30（<5）；ff/125 UGF 4.96（<5）；其余 5 corner 全 PASS",
+  "min_gain_db": 27.82,
+  "min_ugf_mhz": 4.3,
+  "min_pm_deg": 88.1,
+  "max_power_uw": 98,
+  "vout_range_v": [
+   0.504,
+   0.992
+  ],
+  "alternate_verdict": {
+   "status": "PASS",
+   "condition": "若增益判据放宽到 >= 27 dB 且 UGF >= 4.2 MHz",
+   "note": "判据不放宽，保持 FAIL"
+  }
+ },
+ "comparison": {
+  "vs_two_stage": "两级 Miller 版（#1）75–80 dB / 5–7 MHz；本单级 42–45 dB / 5.8 MHz（tt），面积与功耗小一个量级，但热角增益掉得更狠",
+  "topology_note": "单级无密勒极点，PM ~88° 天然稳定；代价是增益只有一级的 gm·ro"
+ },
+ "artifacts": [
+  "simdata/oc/（7 corner PSF）",
+  "simdata/ota5t_tb.scs（网表）"
+ ],
+ "lessons": [
+  "5T OTA 是单级：增益 ≈ gm1·(ro2||ro4)，比两级低 30 dB 量级；PM 天然高（单极点，~88°）",
+  "UGF ≈ gm1/(2πCL)，受尾电流限制；20 µA 尾电流 + 10 pF 只能到 3 MHz，加倍尾电流才到 ~5.8 MHz",
+  "热角 ss/125 增益塌得最狠（44→28 dB）：gm 随温度/工艺下降，单级没有第二级补偿",
+  "5T 的极性：INP 必须接二极管侧（M1），否则相位 180°、命名与行为不符",
+  "单级 OTA 的增益/速度/功耗三角：把增益做到 60 dB 需要 cascode 或两级，不是调 W 能解决的",
+  "镜像 L 加长不可行（Vth/Vov 变化把输出点推到 0.19 V）；增益短板在 Rout，需要 cascode 而不是改 L"
+ ],
+ "reference": {
+  "github": "l4hu/cmos-folded-cascode-opamp",
+  "takeaway": "作者独立测到同一结论：简单镜像负载限制 Rout，cascode 镜可 +20~30 dB；但其版本 PM = -89.66 度，说明 cascode 必须同时处理补偿",
+  "file": "design_cases/reference/folded-cascode-ota.md"
+ },
+ "next_step": "5T + cascode 镜像（7T~9T），cascode 栅偏置由 PMOS 二极管分压给出；同时准备 Cc/Rz 补偿"
+}

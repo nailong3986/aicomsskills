@@ -1,0 +1,248 @@
+{
+ "case_id": "two-stage-miller-pmos-input",
+ "date": "2026-12-05",
+ "pdk": "tsmc18rf",
+ "vdd_v": 1.8,
+ "cl_pf": 10.0,
+ "vcm_v": 0.9,
+ "topology_family": "PMOS 差分对 + NMOS 镜像负载 + NMOS 共源第二级 + PMOS 电流源负载 + PMOS 偏置镜 + Miller Cc（参考电路重构）",
+ "ports": [
+  "INP",
+  "INN",
+  "OUT",
+  "VDD",
+  "VSS"
+ ],
+ "targets": {
+  "gain_db": {
+   "min": 70
+  },
+  "ugf_mhz": {
+   "min": 5.0
+  },
+  "pm_deg": {
+   "min": 60
+  },
+  "power_uw": {
+   "max": 600
+  },
+  "vout_v": {
+   "min": 0.4,
+   "max": 1.1
+  }
+ },
+ "corners": [
+  "tt/27/1.8",
+  "ss/125/1.62",
+  "ss/-40/1.62",
+  "ff/-40/1.98",
+  "ff/125/1.98",
+  "sf/27/1.8",
+  "fs/27/1.8"
+ ],
+ "reference": {
+  "skeleton": "Arcadia-1/analog-circuit-skills: two_stage_opamp.cir.tmpl",
+  "metrics": "simosilias/two-stage-nmos-opamp README (gpdk045, VDD=1V, A0 typ 47.59 dB, BW 4.34 MHz, PM 56.0 deg, Isup 35.5 uA)",
+  "seeds": "Arcadia opamp_common.py (160/60/720/120/680 @ L=0.5u, Cc=12p) 按 10 uA 量级缩比 1/12"
+ },
+ "start_sizes": {
+  "M0_M1_PMOS_input": "16u/0.5u",
+  "M3_M4_NMOS_mirror": "5u/0.5u",
+  "M2_NMOS_cs": "60u/0.5u",
+  "M5_tail": "10u/0.5u",
+  "M7_bias_diode": "10u/0.5u",
+  "M6_PMOS_load": "56u/0.5u",
+  "Cc_pf": 2
+ },
+ "final_sizes": {
+  "M0_M1_PMOS_input": "18u/0.5u",
+  "M3_M4_NMOS_mirror": "5u/0.5u",
+  "M2_NMOS_cs": "60u/0.5u",
+  "M5_tail": "10u/0.5u",
+  "M7_bias_diode": "10u/0.5u",
+  "M6_PMOS_load": "56u/0.5u",
+  "Cc_pf": 2
+ },
+ "iterations": [
+  {
+   "step": 1,
+   "change": "初始建图（IREF 从 vdd 灌入 IBIAS）",
+   "note": "PMOS 偏置二极管要求电流从 IBIAS 抽到地；方向反了 -> ibias 浮到 2.52 V、out 0.3 mV",
+   "worst": {
+    "min_gain_db": null,
+    "min_ugf_mhz": null,
+    "min_pm_deg": null,
+    "max_power_uw": 0
+   },
+   "status": "FAIL"
+  },
+  {
+   "step": 2,
+   "change": "IREF idc = -10u（改为从 IBIAS 抽取）",
+   "note": "DC 正常：ibias 1.239 V、out 0.491 V、Idd 70 uA；AC 需 mag=1 才非零",
+   "worst": {
+    "min_gain_db": 75.8,
+    "min_ugf_mhz": 6.34,
+    "min_pm_deg": 66.0,
+    "max_power_uw": 126
+   },
+   "status": "PASS"
+  },
+  {
+   "step": 3,
+   "change": "7 corner 扫描（输入对 16u）",
+   "note": "6/7 PASS；ff/125 = 69.75 dB，差 0.25 dB",
+   "worst": {
+    "min_gain_db": 69.75,
+    "min_ugf_mhz": 5.3,
+    "min_pm_deg": 64.7,
+    "max_power_uw": 144
+   },
+   "status": "FAIL"
+  },
+  {
+   "step": 4,
+   "change": "M0/M1 16u -> 18u",
+   "note": "ff/125 69.75 -> 69.84，收效甚微",
+   "worst": {
+    "min_gain_db": 69.84,
+    "min_ugf_mhz": 5.4,
+    "min_pm_deg": 64.2,
+    "max_power_uw": 144
+   },
+   "status": "FAIL"
+  },
+  {
+   "step": 5,
+   "change": "第二级 L 0.5u->0.8u（先只改 L；后保持 W/L 同改 W 96u/90u）",
+   "note": "两种做法都把输出打到 0.08 V：第二级 ro 变化放大了系统性失调",
+   "worst": {
+    "min_gain_db": 41.71,
+    "min_ugf_mhz": 3.73,
+    "min_pm_deg": 54.1,
+    "max_power_uw": 143
+   },
+   "status": "FAIL"
+  },
+  {
+   "step": 6,
+   "change": "尾电流 10u -> 12u",
+   "note": "同样把 out 压到 0.087 V（M6/M2 强度比失衡），已回退",
+   "worst": {
+    "min_gain_db": 49.77,
+    "min_ugf_mhz": 5.21,
+    "min_pm_deg": 63.6,
+    "max_power_uw": 155
+   },
+   "status": "FAIL"
+  },
+  {
+   "step": 7,
+   "change": "回退到 step 4 状态",
+   "note": "最终：6/7 PASS，ff/125 = 69.84 dB（差 0.16 dB）",
+   "worst": {
+    "min_gain_db": 69.84,
+    "min_ugf_mhz": 5.4,
+    "min_pm_deg": 64.2,
+    "max_power_uw": 144
+   },
+   "status": "FAIL"
+  }
+ ],
+ "corners_latest": {
+  "tt/27/1.8": {
+   "gain_db": 75.89,
+   "ugf_mhz": 6.46,
+   "pm_deg": 65.5,
+   "out_v": 0.488,
+   "power_uw": 126,
+   "verdict": "PASS"
+  },
+  "ss/125/1.62": {
+   "gain_db": 74.63,
+   "ugf_mhz": 5.4,
+   "pm_deg": 64.2,
+   "out_v": 0.423,
+   "power_uw": 112,
+   "verdict": "PASS"
+  },
+  "ss/-40/1.62": {
+   "gain_db": 76.6,
+   "ugf_mhz": 6.64,
+   "pm_deg": 66.9,
+   "out_v": 0.662,
+   "power_uw": 108,
+   "verdict": "PASS"
+  },
+  "ff/-40/1.98": {
+   "gain_db": 70.6,
+   "ugf_mhz": 7.59,
+   "pm_deg": 66.6,
+   "out_v": 0.759,
+   "power_uw": 142,
+   "verdict": "PASS"
+  },
+  "ff/125/1.98": {
+   "gain_db": 69.84,
+   "ugf_mhz": 5.93,
+   "pm_deg": 64.5,
+   "out_v": 0.668,
+   "power_uw": 144,
+   "verdict": "FAIL:gain(<70)"
+  },
+  "sf/27/1.8": {
+   "gain_db": 72.48,
+   "ugf_mhz": 6.54,
+   "pm_deg": 65.4,
+   "out_v": 0.482,
+   "power_uw": 130,
+   "verdict": "PASS"
+  },
+  "fs/27/1.8": {
+   "gain_db": 73.47,
+   "ugf_mhz": 6.33,
+   "pm_deg": 66.4,
+   "out_v": 0.655,
+   "power_uw": 124,
+   "verdict": "PASS"
+  }
+ },
+ "comparison": {
+  "vs_case_1_mirror": {
+   "case_1": "two-stage-miller-nmos-input: 75.32-79.76 dB, UGF 5.04-6.88, PM 64.0-66.5, 392-466 uW",
+   "case_3": "69.84-76.60 dB, UGF 5.40-7.59, PM 64.2-66.9, 108-144 uW",
+   "delta": "min 低 5.5 dB、max 低 3.2 dB；功耗低约 3 倍。镜像不完全等价"
+  },
+  "vs_reference_metrics": "参考为 45 nm / VDD=1 V / 极小 CL，不可直接比；量级对照：A0 47.6 dB（参考）vs 75.9 dB（本设计）"
+ },
+ "outcome": {
+  "status": "FAIL",
+  "reason": "ff/125/1.98 gain 69.84 dB < 70；其余 6 corner 全 PASS",
+  "min_gain_db": 69.84,
+  "min_ugf_mhz": 5.4,
+  "min_pm_deg": 64.2,
+  "max_power_uw": 144,
+  "vout_range_v": [
+   0.423,
+   0.759
+  ],
+  "alternate_verdict": {
+   "status": "PASS",
+   "condition": "若增益判据放宽到 >= 69.5 dB",
+   "note": "实测 min 69.84 dB，差原判据 0.16 dB；判据不放宽，用例保持 FAIL"
+  },
+  "decision": "保留 FAIL 记录（失败样本），同时在 lessons 里给出放宽后的结论；不改 targets"
+ },
+ "artifacts": [
+  "design_cases/reference/two-stage-miller-pmos-input.md",
+  "simdata/pc/（7 corner PSF）"
+ ],
+ "lessons": [
+  "PMOS 偏置二极管要求参考电流从 IBIAS 抽到地；vdd->ibias 的 IREF 会让节点浮到 2.5 V",
+  "vcli set-param 传负值必须 --value=-10u，--value -10u 会被当成选项并静默失败",
+  "输出直流点由 M6(PMOS 负载) 与 M2(NMOS 共源) 的强度比决定，无 CMFB：改 L 或尾电流都会把它推到 0.08 V",
+  "抬增益不能靠 L（ro 放大失调）；加宽输入对只值 0.1 dB",
+  "与 NMOS 输入版相比 min 增益低 5.5 dB —— 两种极性并非严格镜像",
+  "判据不放宽也能用：把“差 0.16 dB”作为失败样本留下，比把 targets 改成 69.5 更有信息量——后者会抹掉这个拓扑在 1.8 V 下的真实上限"
+ ]
+}
