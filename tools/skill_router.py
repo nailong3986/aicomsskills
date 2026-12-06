@@ -91,6 +91,28 @@ def collect():
     return dict(sorted(skills.items()))
 
 
+def write_mistakes(misses):
+    """把事故记录单独成文，避免污染索引。"""
+    out = [
+        "# 近期「本该查却没查」事故",
+        "",
+        "由 `memory/miss-log.jsonl` 生成，`skill_router.py build` 时刷新。用途：动手前扫一眼，"
+        "看看同类问题以前是怎么被绕过去的。",
+        "",
+    ]
+    for m in misses[-10:][::-1]:
+        out.append(f"- {m.get('date', '?')} · **{m.get('should_have_used', '?')}** "
+                   f"← {m.get('symptom', '')}")
+    out += [
+        "",
+        "注：条目里的旧技能名（如 `virtuoso-gui-debug`、`sim-plot`）现已是 5 组技能里的 reference 文件，"
+        "用 router 查询会给出新位置与新组名。",
+        "",
+    ]
+    p = MISS_LOG.parent / "RECENT-MISTAKES.md"
+    p.write_text("\n".join(out), encoding="utf-8", newline="\n")
+
+
 def build():
     skills = collect()
     aliases = {}
@@ -108,13 +130,9 @@ def build():
 
     misses = load_misses()
     if misses:
-        rows += ["", "## 最近「本该查却没查」的事故（先看这段）", ""]
-        for m in misses[-5:][::-1]:
-            rows.append(f"- {m.get('date', '?')} · **{m.get('should_have_used', '?')}** "
-                        f"← {m.get('symptom', '')}")
-        rows += ["", "这几条就是本索引存在的理由：症状先路由，再动手。", ""]
-        rows += ["注：上面出现的旧技能名（如 virtuoso-gui-debug、sim-plot）现已是 5 组技能里的 "
-                 "reference 文件；用 router 查询会给出新位置与新组名。", ""]
+        write_mistakes(misses)
+        rows += ["", f"> 近期「本该查却没查」事故 {len(misses)} 条（含旧技能名对照）："
+                     "见 `memory/RECENT-MISTAKES.md`。索引只做路由，事故记录不占篇幅。", ""]
 
     rows += ["", "| skill | 何时用（症状/触发） | 文件 |", "|---|---|---|"]
     for name, s in skills.items():

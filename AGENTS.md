@@ -11,7 +11,7 @@
 | `scripts/skill_router.py` | 中文症状 → 技能路由 |
 | `SKILLS_INDEX.md` | 5 组一览 + 高频失误汇总（生成物，**按需读**，不要默认加载） |
 | `.skill-aliases.json`、`.skills-index.json` | 别名表与机器索引（生成物） |
-| `memory/miss-log.jsonl` | “本该查却没查”的事故记录，`build` 时汇总到索引顶部 |
+| `memory/miss-log.jsonl` | “本该查却没查”的原始记录；`build` 时渲染成 `memory/RECENT-MISTAKES.md`（索引里只留一行指针） |
 | `resources/` | 桥接与 X11 工具共用的资源（`ramic_bridge.il`、`x11_dismiss_dialog.py`） |
 
 ## 改技能的规则
