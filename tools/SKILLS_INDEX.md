@@ -11,11 +11,13 @@
 
 这几条就是本索引存在的理由：症状先路由，再动手。
 
+注：上面出现的旧技能名（如 virtuoso-gui-debug、sim-plot）现已是 5 组技能里的 reference 文件；用 router 查询会给出新位置与新组名。
+
 
 | skill | 何时用（症状/触发） | 文件 |
 |---|---|---|
-| `netlist` | Generate, regenerate, clean, patch and parse Spectre netlists — add stimuli and analyses to a bare subcircuit, fix ADE model-path breakage, recover... | .agents/skills/netlist/SKILL.md |
-| `optimizer` | Decide and size analog circuits from specs — decompose system requirements into block/transistor targets, pick a topology, set initial W/L from gm/... | .agents/skills/optimizer/SKILL.md |
-| `search` | Find the right knowledge or fix the library itself — route a symptom to the right skill with the router, read the index and aliases, mine the miss-... | .agents/skills/search/SKILL.md |
-| `spectre` | Run and read Cadence Spectre simulations — DC, AC, transient, noise, PSS/pnoise — standalone from a netlist or through Maestro/ADE, and turn PSF ou... | .agents/skills/spectre/SKILL.md |
-| `virtuoso` | Operate Cadence Virtuoso through vcli — draw and edit schematics, symbols, hierarchical testbenches; browse cellviews; import digital/PDK products;... | .agents/skills/virtuoso/SKILL.md |
+| `netlist` | Generate, regenerate, clean, patch and parse Spectre netlists — add stimuli and analyses to a bare subcircuit, fix ADE model-path breakage, recover... | skills/netlist/SKILL.md |
+| `optimizer` | Decide and size analog circuits from specs — decompose system requirements into block/transistor targets, pick a topology, set initial W/L from gm/... | skills/optimizer/SKILL.md |
+| `search` | Find the right knowledge or fix the library itself — route a symptom to the right skill with the router, read the index and aliases, mine the miss-... | skills/search/SKILL.md |
+| `spectre` | Run and read Cadence Spectre simulations — DC, AC, transient, noise, PSS/pnoise — standalone from a netlist or through Maestro/ADE, and turn PSF ou... | skills/spectre/SKILL.md |
+| `virtuoso` | Operate Cadence Virtuoso through vcli — draw and edit schematics, symbols, hierarchical testbenches; browse cellviews; import digital/PDK products;... | skills/virtuoso/SKILL.md |

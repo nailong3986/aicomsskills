@@ -113,6 +113,8 @@ def build():
             rows.append(f"- {m.get('date', '?')} · **{m.get('should_have_used', '?')}** "
                         f"← {m.get('symptom', '')}")
         rows += ["", "这几条就是本索引存在的理由：症状先路由，再动手。", ""]
+        rows += ["注：上面出现的旧技能名（如 virtuoso-gui-debug、sim-plot）现已是 5 组技能里的 "
+                 "reference 文件；用 router 查询会给出新位置与新组名。", ""]
 
     rows += ["", "| skill | 何时用（症状/触发） | 文件 |", "|---|---|---|"]
     for name, s in skills.items():
