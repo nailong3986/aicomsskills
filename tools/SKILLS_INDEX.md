@@ -16,8 +16,8 @@
 
 | skill | 何时用（症状/触发） | 文件 |
 |---|---|---|
-| `netlist` | Generate, regenerate, clean, patch and parse Spectre netlists — add stimuli and analyses to a bare subcircuit, fix ADE model-path breakage, recover... | skills/netlist/SKILL.md |
-| `optimizer` | Decide and size analog circuits from specs — decompose system requirements into block/transistor targets, pick a topology, set initial W/L from gm/... | skills/optimizer/SKILL.md |
-| `search` | Find the right knowledge or fix the library itself — route a symptom to the right skill with the router, read the index and aliases, mine the miss-... | skills/search/SKILL.md |
-| `spectre` | Run and read Cadence Spectre simulations — DC, AC, transient, noise, PSS/pnoise — standalone from a netlist or through Maestro/ADE, and turn PSF ou... | skills/spectre/SKILL.md |
-| `virtuoso` | Operate Cadence Virtuoso through vcli — draw and edit schematics, symbols, hierarchical testbenches; browse cellviews; import digital/PDK products;... | skills/virtuoso/SKILL.md |
+| `netlist` | Generate, regenerate, clean, patch and parse Spectre netlists — add stimuli and analyses to a bare subcircuit, fix ADE model-path breakage, recover... | .agents/skills/netlist/SKILL.md |
+| `optimizer` | Decide and size analog circuits from specs — decompose system requirements into block/transistor targets, pick a topology, set initial W/L from gm/... | .agents/skills/optimizer/SKILL.md |
+| `search` | Find the right knowledge or fix the library itself — route a symptom to the right skill with the router, read the index and aliases, mine the miss-... | .agents/skills/search/SKILL.md |
+| `spectre` | Run and read Cadence Spectre simulations — DC, AC, transient, noise, PSS/pnoise — standalone from a netlist or through Maestro/ADE, and turn PSF ou... | .agents/skills/spectre/SKILL.md |
+| `virtuoso` | Operate Cadence Virtuoso through vcli — draw and edit schematics, symbols, hierarchical testbenches; browse cellviews; import digital/PDK products;... | .agents/skills/virtuoso/SKILL.md |

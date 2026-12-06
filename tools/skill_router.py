@@ -153,8 +153,25 @@ def tokens(q):
     return out
 
 
-def route(query, top=3):
+def stale():
+    """索引比任何 SKILL.md 或别名表旧，就需要重建。"""
     if not OUT_JSON.exists():
+        return True
+    idx = OUT_JSON.stat().st_mtime
+    for base in SKILL_DIRS:
+        if not base.is_dir():
+            continue
+        for f in base.glob("*/SKILL.md"):
+            try:
+                if f.stat().st_mtime > idx:
+                    return True
+            except OSError:
+                continue
+    return ALIAS_FILE.exists() and ALIAS_FILE.stat().st_mtime > idx
+
+
+def route(query, top=3):
+    if stale():
         build()
     skills = json.loads(OUT_JSON.read_text(encoding="utf-8"))
     qt = tokens(query)
