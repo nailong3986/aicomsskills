@@ -1,19 +1,31 @@
 # NOTICE
 
-本仓库的 `skills/` 目录包含来自开源项目 [deanyou/virtuoso-cli](https://github.com/deanyou/virtuoso-cli)
-的技能文档，该项目以 MIT 许可证发布。原项目的版权归其贡献者所有，本仓库按照 MIT 条款
-保留原始许可与署名。
+本仓库包含两个来源的内容。
 
-本仓库新增或重写的内容：
+## 1. vcli 工具与原始技能文档
 
-- `skills/schematic-gen/` —— 重写：层次化交付强制形态、`BOOT` 环境自举段、指标驱动的参数优化方法论
-- `skills/schematic-gen/SKILL.zh-CN.md` —— 中文版
-- `tools/skill_router.py`、`tools/SKILLS_INDEX.md`、`tools/.skill-aliases.json` —— 索引构建与症状路由
-- `memory/miss-log.jsonl` —— 设计事故复盘记录
-- `CLAUDE.md`、`README.md`
+`src/`、`resources/`、`Cargo.toml`、`Cargo.lock` 以及 `skills/` 中来自上游的技能文档，出自开源项目
+[deanyou/virtuoso-cli](https://github.com/deanyou/virtuoso-cli)，以 MIT 许可发布。
+原项目版权归其贡献者所有，本仓库按 MIT 条款保留原始许可与署名。
 
-如需使用原始完整项目（含 Rust CLI 源码与运行时资源），请访问上游仓库：
+## 2. 本仓库新增或重写的内容
+
+- `skills/` 的 5 组结构与各组入口 `SKILL.md`（virtuoso / spectre / netlist / optimizer / search）
+- `skills/virtuoso/references/schematic-gen*` —— 重写：层次化交付强制形态、环境自举、指标驱动优化、
+  强制闭环、设计用例格式、错误目录、cascode 与单级增益天花板
+- 各参考文件的 `<name>.zh-CN.md` 中文版
+- `scripts/skill_router.py`、`SKILLS_INDEX.md`、`.skill-aliases.json` —— 索引构建与症状路由
+- `memory/` —— 设计事故复盘记录
+- `design_cases/` —— 4 个设计用例与 `case_record.py`
+- `docs/adr/` —— 决策记录
+- `tests/`、`.github/workflows/tests.yml` —— 离线自检与 CI
+- `AGENTS.md`、`CLAUDE.md`、`README.md`
+
+## 未包含
+
+- 各技能 `data/` 目录下的运行时缓存（`skill_db.sqlite3`、`rsi_share.json`）：体积大且可再生；
+  `virastack-auto-allow` 的模板图保留，因为它是功能必需。
+- 任何 PDK 模型库、工艺数据、仿真原始数据或凭据。
+
+如需上游完整项目（含历史与发布包）：
 https://github.com/deanyou/virtuoso-cli
-
-本仓库未包含上游的 `src/`、`resources/`（其中含预编译 daemon 二进制），
-也未包含部分技能自带的 `data/` 目录（体积较大，且有各自的存储策略）。

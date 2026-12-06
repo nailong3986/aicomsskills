@@ -1,4 +1,4 @@
-# 凭据与密钥 —— 永不入库
+# 凭据与密钥 —— 永不入库存
 *.key
 *.pem
 gh_key*
@@ -12,8 +12,8 @@ __pycache__/
 *.db
 .skills-index.json
 *.log
-# �����Դ��Ĳο����ݣ�����󣬲���⣩
+target/
 
-# 技能附带的参考数据（体积大，不入库）
+# 技能附带的运行时数据（体积大且可再生；模板图等必需文件不在此列）
 skills/**/data/skill_db.sqlite3
 skills/**/data/rsi_share.json
