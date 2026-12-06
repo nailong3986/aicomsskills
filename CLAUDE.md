@@ -1,57 +1,84 @@
-# Virtuoso skill 库：动手前先查
+# virtuoso-cli 工作区规则
 
-<EXTREMELY-IMPORTANT>
+范围：`virtuoso-cli` 仓库本身——vcli 工具源码与技能库。设计交付（原理图、仿真、报告）在工作区上一层，
+规则见 `../CLAUDE.md`。本仓库不含 PDK 模型库，也不含工艺数据。
 
-**动手之前，先查 skill。** 只要存在 1% 的可能某个 skill 与当前要做的事有关，就必须先读它。
+## 仓库结构
 
-**如果某个 skill 适用于当前任务，你没有选择权——必须用它。** 这不是可协商项，也不允许用「这个很简单」「我先试试看」把自己绕过去。
-
-</EXTREMELY-IMPORTANT>
-
-## 规则
-
-1. **先查，再动。** 任何动作（包括问澄清问题、探索文件、跑第一条命令）之前，先确定有没有对应 skill。
-2. **查询方式**（30 秒内完成）：
-   ```bash
-   python tools/skill_router.py route "<用中文描述你遇到的现象>"
-   ```
-   或直接读 `tools/SKILLS_INDEX.md`。
-3. **宣布再执行。** 命中后先说一句 `Using <skill> to <purpose>`，再按 skill 的步骤做；skill 里有清单就转成 todo。
-4. **优先级**：流程类 skill（`virtuoso-gui-debug`、`diag`）先行，再由领域类 skill 执行具体操作。
-
-## 症状 → skill 快查表
-
-| 你正要做什么 / 遇到什么 | 先读这个 skill |
+| 路径 | 内容 |
 |---|---|
-| 截图、找窗口、窗口被挡、对话框弹着不动、要点击/输入回放 | `virtuoso-gui-debug` |
-| 要出 Bode / 增益相位 / 瞬态曲线 | `sim-plot` |
-| `connection refused` / session 为空 / 连不上 | `tunnel-connect` |
-| license 报错、环境自检 | `verify-virtuoso-cli` / `diag` |
-| PSF 读不出、网表内容不对、仿真结果是旧的 | `spectre-netlist-gotchas` → `ocean-netlist-regen` |
-| 跑 AC/DC/tran、量指标、写表达式 | `sim-setup` → `sim-run` → `sim-measure`（`VF` 是 AC、`VS` 是 tran） |
-| 指标不达标、要调尺寸 | `circuit-optimizer` → `gm-over-id` 取初值 |
-| 画原理图 / 建 symbol / 搭 testbench | `schematic-gen`（层次化 DUT + symbol + TB） |
-| 符号画得难看 | `analog-artist-symbol` |
-| 要执行一段 SKILL 代码 | `skill-exec` |
-| 复盘、沉淀经验 | `history-evolve` |
+| `src/` | vcli 的 Rust 源码（`vcli-admin`、daemon、bridge 加载器） |
+| `.claude/skills/` | **技能源**：5 组（virtuoso / spectre / netlist / optimizer / search） |
+| `.agents/skills/` | 同上的镜像，供另一类客户端扫描；只做复制，不单独编辑 |
+| `scripts/skill_router.py` | 中文症状 → 技能路由 |
+| `SKILLS_INDEX.md`、`.skill-aliases.json`、`.skills-index.json` | 索引与别名表，由 router 生成 |
+| `memory/miss-log.jsonl` | “本该查却没查”的事故记录 |
+| `resources/` | 桥接与被 X11 工具共用的资源（`ramic_bridge.il`、`x11_dismiss_dialog.py` 等） |
+| `archive/legacy-30/` | 合并前的 30 个独立技能，只读保留 |
 
-## 红旗思维（出现即停）
+## 在这里工作
 
-| 心里的想法 | 事实 |
-|---|---|
-| 「我先试试能不能截图」 | 截图有现成脚本，先读 `virtuoso-gui-debug` |
-| 「窗口问题我用 wmctrl 摸一下」 | 已有 X11 对话框关闭器与按窗口 ID 截图的工具 |
-| 「图我拿 Pillow 画一下就行」 | `sim-plot` 已实现同类图 |
-| 「这个 skill 可能不适用」 | 1% 也要先读；读完不合适再放弃，成本很低 |
-| 「我知道怎么做，不用查」 | 知道概念 ≠ 用对版本 |
-| 「先做这一步，等下再查」 | 查在动作之前，不是之后 |
+技能是**仓库文件**，不是 DSH 插件 skill。`skill` 工具调用会返回 `unknown skill`；必须按路径读文件。
+
+```bash
+python scripts/skill_router.py route "<用中文描述现象或要做的事>"
+```
+
+命中后先说明 `Using <group>/<reference> to <purpose>`，再按该参考执行。若路由返回 `no match`，
+直接读 `SKILLS_INDEX.md`，并在事后把缺的词补进 `.skill-aliases.json`。
+
+规则只有一条：**动手前先查**。存在 1% 的相关可能就去查——查的成本是 30 秒，不查的成本在
+`memory/miss-log.jsonl` 里有记录（例如手工点窗口、用 Pillow 画 Bode 图，而脚本一直在仓库里）。
+
+改技能时：只编辑 `.claude/skills/`，然后复制到 `.agents/skills/`。两棵树内容必须一致；
+手工同步已经漏过一次（中文版只进了一棵），现在发布仓库的 `tests/test_links.py` 会抓这类漂移。
+
+## 边界
+
+需要**明确授权**才能做：
+
+- 删除或替换一个已存在的 cellview；
+- 覆盖用户已有的设计（`create()` 不是删除许可）；
+- 对别人的共享 CIW 执行重载、purge 或重启 daemon。
+
+始终不做：
+
+- 把手改过的网表当交付物（探索可以，交付必须由原理图 `netlist --recreate` 生成）；
+- 为了让结果通过而修改判据（`targets` 不动，写 `alternate_verdict`）；
+- 自动点掉来源不明的对话框——交给用户；
+- 把凭据、令牌、PDK 模型库提交进仓库。
+
+## 只读相关参考
+
+按任务读一份，不要整库通读。入口文件是各组的 `SKILL.md`（≤120 行），细节在其 `references/`。
+
+| 要做的事 | 组 | 第一个参考 |
+|---|---|---|
+| 环境不通：license、显示、连接、隧道 | virtuoso | `schematic-gen/environment.md`、`tunnel-connect.md` |
+| 画原理图、建 symbol、搭层次化 TB | virtuoso | `schematic-gen.md` |
+| 截图、窗口、对话框、点击回放 | virtuoso | `virtuoso-gui-debug.md`、`diag.md` |
+| 浏览库/单元/实例/网络，导入数字或 PDK 产物 | virtuoso | `cell-explore.md`、`digital-import.md` |
+| 跑 DC/AC/tran、量指标、画波形 | spectre | `sim-setup.md` → `sim-run.md` → `sim-measure.md` |
+| 网表缺分析、模型路径断、换 PDK | netlist | `spectre-netlist-template.md`、`ocean-netlist-regen.md` |
+| 指标不达标、定尺寸、拓扑选择 | optimizer | `spec-driven-circuit-design.md`、`circuit-optimizer.md` |
+| 路由不到、技能要审计、经验要沉淀 | search | `skill-review.md`、`history-evolve.md` |
+
+## 验证
+
+离线（不需要 Cadence）在发布仓库根目录跑：
+
+```bash
+python -m unittest discover -s tests -v     # 结构、链接、路由、用例 schema、编码
+python tools/skill_router.py build          # 索引不漂移
+```
+
+真机（需要 Virtuoso 会话）才算数：`vcli session list` 至少一条 → `schematic check` 为 `(0 0)` →
+极性 `phase ≈ 0°` → 7 个 corner 全绿。
+
+报告里分开写「离线已验证」与「真机已验证」。测试套件通过不代表电气结果等价。
 
 ## 维护
 
-- 新增/修改 skill 后：`python tools/skill_router.py build`
-- 中文症状命中不佳：往 `tools/.skill-aliases.json` 加词（键为 skill 名）
-- 每次「本该查却没查」：追加一条到 `memory/miss-log.jsonl`，索引顶部会显示
-
-## 注意
-
-技能已合并为 5 组（virtuoso / spectre / netlist / optimizer / search），细节在各组 rreferences/ 下；这些 skill 是**普通文件**，不是 agent 平台的插件技能：用文件读取的方式加载，不要指望自动调用。
+- 改完技能：`python scripts/skill_router.py build`，再同步镜像树；
+- 路由没命中：把症状词补进 `.skill-aliases.json`；
+- 发生「本该查却没查」：追加一行到 `memory/miss-log.jsonl`，下次 build 会在索引顶部汇总。
