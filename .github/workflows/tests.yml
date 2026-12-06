@@ -1,0 +1,25 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Validate skill library (frontmatter, links, index, cases, encoding)
+        run: python -m unittest discover -s tests -v
+      - name: Rebuild the index and fail on drift
+        run: |
+          python tools/skill_router.py build
+          git diff --exit-code -- tools/SKILLS_INDEX.md || {
+            echo "SKILLS_INDEX.md is stale - run: python tools/skill_router.py build"; exit 1; }

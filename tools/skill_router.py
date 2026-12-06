@@ -16,10 +16,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]          # .../virtuoso-cli
-SKILL_DIRS = [ROOT / ".claude" / "skills", ROOT / ".agents" / "skills"]
-OUT_MD = ROOT / "SKILLS_INDEX.md"
+SKILL_DIRS = [ROOT / ".claude" / "skills", ROOT / ".agents" / "skills", ROOT / "skills"]
+OUT_MD = (ROOT / "tools" / "SKILLS_INDEX.md") if (ROOT / "tools").is_dir() else (ROOT / "SKILLS_INDEX.md")
 OUT_JSON = ROOT / ".skills-index.json"
-ALIAS_FILE = ROOT / ".skill-aliases.json"
+_alias_candidates = [ROOT / ".skill-aliases.json", ROOT / "tools" / ".skill-aliases.json"]
+ALIAS_FILE = next((p for p in _alias_candidates if p.exists()), _alias_candidates[0])
 MISS_LOG = ROOT / "memory" / "miss-log.jsonl"
 
 TRIGGER_RE = re.compile(r"(TRIGGER|触发|何时使用|使用时机|适用场景|症状)", re.I)
@@ -100,7 +101,7 @@ def build():
             aliases = {}
     for name, s in skills.items():
         s["aliases"] = aliases.get(name, [])
-    OUT_JSON.write_text(json.dumps(skills, ensure_ascii=False, indent=1), encoding="utf-8")
+    OUT_JSON.write_text(json.dumps(skills, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
 
     rows = ["# Skills Index (generated — do not edit by hand)", "",
             f"{len(skills)} skills. Regenerate: `python scripts/skill_router.py build`."]
@@ -119,7 +120,7 @@ def build():
         if len(hint) > 150:
             hint = hint[:147] + "..."
         rows.append(f"| `{name}` | {hint} | {s['path']} |")
-    OUT_MD.write_text("\n".join(rows) + "\n", encoding="utf-8")
+    OUT_MD.write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")
     print(f"indexed {len(skills)} skills ({sum(1 for s in skills.values() if s['aliases'])} with aliases, "
           f"{len(misses)} logged misses) -> {OUT_MD.name}")
 

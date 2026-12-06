@@ -33,16 +33,24 @@ python tools/skill_router.py list
 
 把 `CLAUDE.md` 放到你的工作区根目录，agent 就会在动手前先查 skill，而不是现场试错。
 
-## skill 分类
+## 技能结构：5 组入口 + references
 
-| 用途 | skill |
-|---|---|
-| 画图 / 建库 | `schematic-gen`、`analog-artist-symbol`、`cell-explore`、`digital-import` |
-| 仿真 | `sim-setup`、`sim-run`、`sim-sweep`、`sim-measure`、`spectre-netlist-gotchas`、`spectre-netlist-template`、`ocean-netlist-regen`、`maestro`、`maestro-read-results` |
-| 优化 / 设计方法 | `circuit-optimizer`、`gm-over-id`、`amp-copilot`、`spec-driven-circuit-design`、`veriloga` |
-| 环境 / 连接 / GUI | `tunnel-connect`、`verify-virtuoso-cli`、`diag`、`virtuoso-gui-debug`、`virastack-auto-allow`、`pstack-vcli` |
-| 元技能 | `skill-exec`、`skill-review`、`skill-shell-gotchas`、`history-evolve`、`porting-skill` |
-| 共享资料 | `_shared`、`references` |
+30 个独立技能合并为 **5 个入口**，每个入口是一份薄的路由表（≤120 行），细节按主题放在
+`references/` 下，加载哪份由入口决定。
+
+| 组 | 管什么 | references（原技能） |
+|---|---|---|
+| **virtuoso** | 实时操作 Virtuoso：原理图/symbol/层次化 TB、浏览 cellview、数字导入、GUI 调试、license/显示/桥 | schematic-gen、analog-artist-symbol、cell-explore、digital-import、diag、skill-exec、virtuoso-gui-debug、verify-virtuoso-cli、tunnel-connect、virastack-auto-allow、skill-shell-gotchas、pstack-vcli |
+| **spectre** | 仿真：DC/AC/tran/noise、Maestro、结果读取、扫描、画图、Verilog-A | sim-setup、sim-run、sim-measure、sim-sweep、sim-plot、maestro、maestro-read-results、veriloga |
+| **netlist** | 网表卫生：补激励与分析、修模型路径、重生成、换 PDK、PSF 解析 | spectre-netlist-gotchas、spectre-netlist-template、ocean-netlist-regen、porting-skill |
+| **optimizer** | 从指标到尺寸：指标分解、拓扑选择、gm/Id 初值、闭环搜索 | circuit-optimizer、gm-over-id、amp-copilot、spec-driven-circuit-design |
+| **search** | 查东西与修库：症状路由、索引、失误日志、技能审计、历史进化 | skill-review、history-evolve |
+
+设计意图来自 [virtuoso-bridge-lite](https://github.com/Arcadia-1/virtuoso-bridge-lite) 的“薄入口 + references”：
+代理先读入口，命中任务再读一份 reference，避免把整套手册塞进上下文。
+
+每个 reference 旁边的 `<name>.zh-CN.md` 是对应的中文版（给人读，代理可只用英文）。
+
 
 ## `schematic-gen` 的改动（本仓库的主要修改）
 

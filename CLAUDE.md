@@ -54,4 +54,4 @@
 
 ## 注意
 
-这些 skill 是**普通文件**，不是 agent 平台的插件技能：用文件读取的方式加载，不要指望自动调用。
+技能已合并为 5 组（virtuoso / spectre / netlist / optimizer / search），细节在各组 references/ 下；这些 skill 是**普通文件**，不是 agent 平台的插件技能：用文件读取的方式加载，不要指望自动调用。
