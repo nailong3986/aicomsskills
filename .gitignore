@@ -13,7 +13,7 @@ __pycache__/
 .skills-index.json
 *.log
 # �����Դ��Ĳο����ݣ�����󣬲���⣩
-skills/*/data/
 
 # 技能附带的参考数据（体积大，不入库）
-skills/**/data/
+skills/**/data/skill_db.sqlite3
+skills/**/data/rsi_share.json
