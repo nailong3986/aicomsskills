@@ -45,5 +45,3 @@ make it pass — record `alternate_verdict` instead.
 
 Details and the failing attempts: [circuit-optimizer.md](references/circuit-optimizer.md) and the design-case
 library in the repository root (`design_cases/`).
-
-Chinese manuals sit next to each reference as `<name>.zh-CN.md` (human-facing; agents can stay on the English file).

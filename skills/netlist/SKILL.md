@@ -33,5 +33,3 @@ deliverable. This skill covers the cases where it must be touched anyway — and
 - device count and D/G/S/B match the connection table read back from the cellview;
 - analyses present and named consistently (parse `*.ac`, not a hard-coded filename);
 - `grep` evidence pasted into the report — not just "simulation passed".
-
-Chinese manuals sit next to each reference as `<name>.zh-CN.md` (human-facing; agents can stay on the English file).

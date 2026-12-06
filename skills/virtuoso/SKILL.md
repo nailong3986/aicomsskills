@@ -48,5 +48,3 @@ regenerated netlist to confirm your device is really there.
 Read [schematic-gen/environment.md](references/schematic-gen/environment.md): license (5288) → Virtuoso on `:0`
 (needs a real console login) → bridge (`vcli session list`; the port is OS-assigned, never assume 37145).
 A cold VM also needs the DHCP lease checked for the current IP.
-
-Chinese manuals sit next to each reference as `<name>.zh-CN.md` (human-facing; agents can stay on the English file).

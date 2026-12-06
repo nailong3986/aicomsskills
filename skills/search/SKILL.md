@@ -44,5 +44,3 @@ Or read `tools/SKILLS_INDEX.md` directly. Chinese symptom words live in `tools/.
 
 After any skill change: `python tools/skill_router.py build`. After any "should have looked it up" incident:
 append one line to `memory/miss-log.jsonl` — the index prints the recurring categories on the next build.
-
-Chinese manuals sit next to each reference as `<name>.zh-CN.md` (human-facing; agents can stay on the English file).

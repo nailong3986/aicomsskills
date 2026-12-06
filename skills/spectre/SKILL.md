@@ -40,5 +40,3 @@ Two independent paths, pick the cheaper one:
 A design is only "done" when the corner table exists: 7 corners (tt/ss/ff/sf/fs × −40/27/125 ℃ × VDD ±10%),
 each with gain / UGF / PM / power / output DC. Report the operating point with every number — gain is
 bias-sensitive by construction.
-
-Chinese manuals sit next to each reference as `<name>.zh-CN.md` (human-facing; agents can stay on the English file).
