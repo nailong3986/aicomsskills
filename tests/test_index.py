@@ -10,14 +10,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def sandbox(tmp):
-    for item in ("skills", "tools", "memory"):
-        src = os.path.join(ROOT, item)
-        if os.path.isdir(src):
-            shutil.copytree(src, os.path.join(tmp, item))
-    src = os.path.join(ROOT, ".skill-aliases.json")
-    if os.path.exists(src):
-        shutil.copy2(src, os.path.join(tmp, ".skill-aliases.json"))
-    return os.path.join(tmp, "tools", "skill_router.py")
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from _layout import sandbox_copy
+    return sandbox_copy(tmp)
 
 
 def run(script, args, cwd):
@@ -33,10 +29,8 @@ class TestRouter(unittest.TestCase):
             res = run(script, ["build"], tmp)
             self.assertEqual(res.returncode, 0, res.stderr)
             self.assertIn("indexed 5 skills", res.stdout)
-            index_path = os.path.join(tmp, "tools", "SKILLS_INDEX.md")
-            if not os.path.exists(index_path):
-                index_path = os.path.join(tmp, "SKILLS_INDEX.md")
-            index = open(index_path, encoding="utf-8").read()
+            from _layout import index_path as idx_at
+            index = open(idx_at(tmp), encoding="utf-8").read()
             for group in ("virtuoso", "spectre", "netlist", "optimizer", "search"):
                 self.assertIn(group, index)
 

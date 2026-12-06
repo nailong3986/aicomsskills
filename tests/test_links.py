@@ -3,13 +3,12 @@ import os
 import re
 import unittest
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SKILLS = os.path.join(ROOT, "skills")
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _layout import SKILLS, groups  # noqa: E402
 LINK = re.compile(r"\]\((?!https?://)([^)#]+)\)")
 
 
-def groups():
-    return sorted(d for d in os.listdir(SKILLS) if os.path.isdir(os.path.join(SKILLS, d)))
 
 
 class TestLinks(unittest.TestCase):

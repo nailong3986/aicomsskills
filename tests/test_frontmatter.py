@@ -3,12 +3,11 @@ import os
 import re
 import unittest
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SKILLS = os.path.join(ROOT, "skills")
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _layout import SKILLS, groups  # noqa: E402
 
 
-def skill_dirs():
-    return sorted(d for d in os.listdir(SKILLS) if os.path.isdir(os.path.join(SKILLS, d)))
 
 
 def parse_frontmatter(text):
@@ -27,10 +26,10 @@ def parse_frontmatter(text):
 
 class TestEntryPoints(unittest.TestCase):
     def test_five_groups(self):
-        self.assertEqual(skill_dirs(), ["netlist", "optimizer", "search", "spectre", "virtuoso"])
+        self.assertEqual(groups(), ["netlist", "optimizer", "search", "spectre", "virtuoso"])
 
     def test_frontmatter(self):
-        for name in skill_dirs():
+        for name in groups():
             with self.subTest(skill=name):
                 text = open(os.path.join(SKILLS, name, "SKILL.md"), encoding="utf-8").read()
                 fm = parse_frontmatter(text)
@@ -40,7 +39,7 @@ class TestEntryPoints(unittest.TestCase):
                 self.assertLessEqual(len(desc), 1024, "description too long")
 
     def test_entry_stays_thin(self):
-        for name in skill_dirs():
+        for name in groups():
             with self.subTest(skill=name):
                 lines = open(os.path.join(SKILLS, name, "SKILL.md"), encoding="utf-8").read().splitlines()
                 self.assertLessEqual(len(lines), 120, f"{name}: {len(lines)} lines, split into references")

@@ -6,13 +6,17 @@ import sys
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CASES = os.path.join(ROOT, "design_cases")
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _layout import CASES_REL  # noqa: E402
+CASES = os.path.join(ROOT, CASES_REL)
 FILES = sorted(f for f in os.listdir(CASES) if f.endswith(".json")) if os.path.isdir(CASES) else []
 REQUIRED = ("case_id", "pdk", "topology_family", "targets", "corners", "iterations", "outcome")
 STATUS = {"PASS", "FAIL", "IN-PROGRESS"}
 
 
 class TestCases(unittest.TestCase):
+    @unittest.skipUnless(FILES, "no design_cases in this checkout")
     def test_schema(self):
         for name in FILES:
             with self.subTest(case=name):
@@ -23,6 +27,7 @@ class TestCases(unittest.TestCase):
                 self.assertGreaterEqual(len(case["corners"]), 5)
                 self.assertIn(case["outcome"]["status"], STATUS)
 
+    @unittest.skipUnless(FILES, "no design_cases in this checkout")
     def test_iterations_numeric_and_ordered(self):
         for name in FILES:
             with self.subTest(case=name):
@@ -33,6 +38,7 @@ class TestCases(unittest.TestCase):
                     self.assertIn(it.get("status"), STATUS)
                     self.assertIn("worst", it)
 
+    @unittest.skipUnless(FILES, "no design_cases in this checkout")
     def test_recorder_runs(self):
         res = subprocess.run([sys.executable, os.path.join(CASES, "case_record.py"), "list"],
                              capture_output=True, text=True, timeout=120)
