@@ -447,3 +447,15 @@ while the output CM has to be closed by common-mode feedback. That is exactly wh
 
 Also note: with the L = 0.5 um device group the intrinsic gain drops (147 vs 422 at L = 2 um), so the output is *more*
 sensitive to current mismatch than the slow design was - the bandwidth-for-gain trade shows up as CM fragility.
+## Passive switched-capacitor CMFB corrects but cannot set the CM exactly
+
+A symmetric switched-capacitor CMFB built as sense caps plus a hold cap (charge dump, no amplifier) does move the
+output common mode - measured CM 0.095 V -> 0.40 V while the control node walked 1.03 V -> 0.90 V - but it settles
+with a fixed offset, here -497 mV. Two mechanisms cause it: the nominal resistor tying the control node back to the
+bias network demands a standing error current (10 Mohm saturated the loop outright, 1 Gohm only reduced the offset),
+and the gate capacitance of the driven load divides the injected charge.
+
+The equilibrium of a passive dump is "zero net charge per cycle", which is NOT "CM = Vref" once any leakage path
+exists. Making the control node a virtual ground - an amplifier between the sense network and the load gate - puts
+the error at Vref/A_cmfb, exactly like a continuous-time resistive CMFB. That is what the textbook's symmetric-OTA
+CMFB does, and it is the missing piece in this build.
