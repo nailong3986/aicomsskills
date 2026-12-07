@@ -454,3 +454,12 @@ ch.** A MOSFET switch carries junction diodes and gmin paths; in a
   the supply current made the AC file contain only ``VDD:p`` - no ``out`` node at all - so every metric parser
   reported "no AC data" while spectre logged 0 errors. Always list every signal you need:
   ``save out VDD:p``. Symptom to remember: the AC file exists, the run is clean, but the node you want is absent.
+- **A ``parameters`` name used as a net name is a floating node unless a source drives it.** Fourth occurrence in
+  this project: ``parameters vdd=1.8 vcm=0.9`` plus resistors to ``vcm`` did nothing because no ``VCM (vcm 0)
+  vsource dc=vcm`` existed - the node sat at 0 V via gmin and the op-amp's input common mode came out as 0.537 V,
+  the exact midpoint of a 10k/10k divider, which made the measurement plausible but wrong. Adding the source moved
+  the input CM to 0.974 V.
+
+  The reliable symptom is **"I changed the netlist and the numbers did not move by a single digit"**. When that
+  happens, do not tune anything: grep the netlist for a source on every node name you reference. Spectre's log does
+  say ``No DC path from node 'xxx' to ground`` but it is a notice, not an error.
