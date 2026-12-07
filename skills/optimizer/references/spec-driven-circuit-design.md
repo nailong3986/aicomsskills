@@ -674,3 +674,19 @@ A counter-intuitive side result: raising the first-stage CMFB sense resistors fr
 first stage) and shrinking Cc from 0.7 p to 0.2 p made both metrics *worse* (CM -66 mV, gain 0.15), because the DC
 operating point of o1 drifted (1.03 V vs 0.62 V). In this loop the sense branch is also the DC path that defines the
 operating point - do not treat it as pure loading.
+## A common-mode loop that drives a current source can latch the wrong way - give it a startup path
+
+The first-stage CMFB drives the PMOS tail current source. Two polarities were tried and both latched:
+
+- ``E1 (vbptx 0 cmo1 ref1) gain=1`` : o1 fell to 0.22 V, the loop drained the tail harder (wrong direction, no fix);
+- ``E1 (vbptx 0 ref1 cmo1) gain=1`` : o1 = 0.003 V - the loop raised vbpt to 2.21 V, the tail shut off, o1 stayed at
+  ground, and since that made the error term larger the loop held itself there. Gain 0.2 did not help.
+
+Diagnosis: the loop has no startup path. If the control node starts on the "off" side, the error signal drives it
+further off-and stays. The classic fixes: a diode-connected startup branch from the opposite rail, a weak resistive
+startup path, or make the CMFB trim a *resistive* bias (which cannot shut off) rather than a current-source gate.
+
+Meanwhile, replacing the switched-capacitor output CMFB with a continuous resistive one of the same topology as the
+first stage brought the output common mode to **0.895 V** (from 1.66 V) in one step - and removed a fatal rigid-branch
+short (two ideal sources driving one node, reported as `FATAL: loop of rigid branches (shorts)`). Conctining two
+ideal sources on a node is a wiring error, not a bias question.
