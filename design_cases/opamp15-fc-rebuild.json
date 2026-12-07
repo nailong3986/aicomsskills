@@ -1,0 +1,114 @@
+{
+  "case_id": "opamp15-fc-rebuild",
+  "date": "2026-12-07",
+  "pdk": "tsmc18rf",
+  "vdd_v": 1.8,
+  "cl_pf": 3.0,
+  "vcm_v": 0.9,
+  "topology_family": "15 管两级运放：NMOS 差分对 + PMOS 镜像负载 + NMOS 共源第二级 + PMOS 电流源负载 + 级联镜像（Wilson 型）偏置 + 密勒补偿",
+  "ports": [
+    "INP",
+    "INN",
+    "OUT"
+  ],
+  "targets": {
+    "gain_db": 78.0,
+    "ugf_mhz": 500.0,
+    "pm_deg": 60.0
+  },
+  "corners": [
+    "tt/27/1.8"
+  ],
+  "reference": {
+    "skeleton": "书 5.1 图5.1（15 管两级运放）",
+    "metrics": {
+      "gain_db": 78.0,
+      "ugf_mhz": 500.0
+    },
+    "seeds": [
+      "M1/M2 30u/0.5u",
+      "M3/M4 118u/0.5u",
+      "M6 2.6u",
+      "M7 200u"
+    ]
+  },
+  "start_sizes": {
+    "input_pair": "30u/0.5u",
+    "mirror_load": "118u/0.5u",
+    "tail": "33u/0.5u",
+    "second_stage": "4.5u/0.5u",
+    "pmos_load": "200u/0.5u"
+  },
+  "final_sizes": {
+    "input_pair": "30u/0.5u",
+    "mirror_load": "118u/0.5u",
+    "tail": "33u/0.5u",
+    "second_stage": "2.6u/0.5u",
+    "pmos_load": "200u/0.5u",
+    "Cc_pf": 0.7,
+    "Rz_ohm": 1
+  },
+  "iterations": [
+    {
+      "step": 1,
+      "change": "首版",
+      "status": "FAIL",
+      "worst": "全节点 0 V",
+      "note": "网表缺 VDD 电压源"
+    },
+    {
+      "step": 2,
+      "change": "补 VDD + 尾管改镜像参考二极管",
+      "status": "PASS",
+      "worst": "无",
+      "note": "第一级 s1n=s1p=1.114 V、tail=0.193 V"
+    },
+    {
+      "step": 3,
+      "change": "M7 栅从 nbp2（漏极）改接 nbp（二极管）",
+      "status": "PASS",
+      "worst": "无",
+      "note": "第二级开始工作，开环斜率 −120 V/V"
+    },
+    {
+      "step": 4,
+      "change": "接单位增益缓冲测 AC",
+      "status": "PASS",
+      "worst": "增益 52.8 dB < 78 dB",
+      "note": "DC 0.905 V 居中、UGF 203 MHz"
+    }
+  ],
+  "corners_latest": {
+    "tt/27/1.8": {
+      "vout_v": 0.9046,
+      "gain_db": 52.8,
+      "ugf_mhz": 202.9
+    }
+  },
+  "comparison": {
+    "vs_book": "增益差 25 dB（L=0.5 µm 的本征增益只有 147，两级各 26 dB 正好 52 dB）"
+  },
+  "outcome": {
+    "status": "IN-PROGRESS",
+    "reason": "15 管运放已工作（DC 居中、开环 52.8 dB、UGF 203 MHz），但增益未达 78 dB；7 角未跑",
+    "min_gain_db": 52.8,
+    "min_ugf_mhz": 202.9,
+    "min_pm_deg": null,
+    "max_power_uw": 1100,
+    "vout_range_v": [
+      0.42,
+      1.8
+    ],
+    "alternate_verdict": "以 15 管全工作 + DC 居中 + 开环 52.8 dB 作为阶段成果"
+  },
+  "artifacts": [
+    "book_circuits/s51_opamp15/result.md",
+    "book_circuits/s51_opamp15/opamp15.scs"
+  ],
+  "lessons": [
+    "网表缺 VDD 电压源时 Spectre 只报 'VDD is not a device instance'，所有节点为 0",
+    "镜管的栅要接栅压（二极管节点），不能接镜管的漏极",
+    "PMOS 镜像的栅若接到另一个 PMOS 的漏极（浮空），该管会全程关断",
+    "L=0.5 µm 组的两级各约 26 dB，总 52 dB 与查找表一致；提高增益需加大 L，代价是带宽"
+  ]
+}
