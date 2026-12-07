@@ -520,3 +520,19 @@ Vctrl = Vref, completely independent of the common mode. Measured with the outpu
 So put one plate at Vref and switch the other: sample to outp/outn in phi1, dump to the control node in phi2. With
 that fix the loop responds and, for a buffer gain of A ~ 5-7, the residual CM error fell from 497 mV (passive) to
 **63.5 mV**; larger gains (10-20) made it worse again (ringing), exactly as the A*K_plant budget predicts.
+## Realizing an ideal op-amp does not just cost gain - it introduces an input common-mode window
+
+Moving a switched-capacitor amplifier from an ideal VCVS to a transistor-level op-amp kept the output common mode
+regulated (SC-CMFB brought it to +64 mV) but the differential gain collapsed to zero. The internal nodes said why:
+the op-amp input node, which is a *floating gate node* in an SC network, sat at -0.13 V in the amplifying phase and
+0.72-0.77 V during the reset phase, while the NMOS input pair needs 0.7-1.2 V to conduct. The input pair was simply
+off, so the first stage railed and no signal passed.
+
+This is the essence of the ideal-to-real gap for SC circuits: an ideal op-amp has no input common-mode range, a real
+one does, and the virtual-ground node of an SC network does not guarantee one. Widening the reset switch from 10u to
+40u only moved the reset-phase value from 0.721 V to 0.774 V - the node is clamped by the C1/C2 divider, not by the
+switch.
+
+Fixes to try, in order: a high-value DC path from the op-amp input to Vcm (10 Mohm, time constant >> clock period),
+or a genuine input-common-mode servo (sense the first-stage input CM and drive the tail), both without touching the
+SC network itself.
