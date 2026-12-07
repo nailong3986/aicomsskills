@@ -485,3 +485,23 @@ Two lessons:
 2. If the plant is that steep, linearise it first - bring both devices of the output stage into saturation around
    the nominal CM (the steep region is where one of them sits in triode), or use a truly differential common-mode
    loop whose plant is inherently gentle. That is a sizing/topology decision, not a compensation tweak.
+## Budget the CMFB loop gain against the measured plant, not against intuition
+
+Three plant sweeps on the same differential stage (CM vs control voltage) gave:
+
+| second stage | region | slope at CM = 0.9 V |
+|---|---|---|
+| 20 um | full range | -10.8 V/V |
+| 20 um | saturated (CM 0.08-0.31 V only) | -1.16 V/V |
+| 10 um (resized by current matching) | full range | -20.7 V/V |
+
+The gentle region is never where you want the CM: with current-source loads the operating point *is* the crossing of
+two current sources, so K_plant near the target is gm/gds-steep by construction. Resizing only moves the crossing.
+
+Design rule: keep |T| = A_cmfb * K_plant at 20-40.
+- K_plant 1-3 (resistive load, or a truly differential CM loop) -> an ordinary amplifier, A = 10-40;
+- K_plant 10-20 (current-source load) -> A = 1-3, i.e. a buffer/attenuator, NOT a high-gain amp.
+
+A 50x amplifier against K_plant = 20 gives T = 1000 and any integrator rings; that is exactly what the two failed
+CMFB polarities showed. The passive dump version has A = 1 but its effective gain is diluted by the charge divider
+Cs/(Cs+Chold) and by leakage, which is why it settled stably yet with a 0.5 V static error.
