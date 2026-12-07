@@ -95,3 +95,18 @@ mos2v/pmos2v sit on the SAME horizontal line** (gate at the instance
   symptom is a whole sweep returning identical numbers (6 grid points, same gain/GBW/power). After every netlist,
   verify freshness: stat -c %y the netlist file, or grep the key parameter line (e.g. IREF (...) isource dc=160u)
   and confirm it reflects what you just set. Split cross-cell edits into separate script runs.
+
+## 层次化重建实测事实（2026-12-08，模式③ 全真实器件 SC 放大级）
+
+1. **`symbol.generate` 的判据是端子数**：既有 `symbol` 视图存在时它只写部分端子（实测 6/14）并仍报
+   `success`；在**没有** symbol 视图的新 cell 上复制 schematic 再生成，才能写全 14 个。
+2. **`vcvs` 端子语义是 `(out+ out- in+ in-)`**。把理想误差放大器画成子电路（4 个自定义 ipin +
+   1 枚 `analogLib/vcvs`），引脚顺序由自己定义，可彻底避开端子顺序歧义。
+3. **电平移位源极性**：`V1 (OUTP nx) dc=0.44` 会让 `OUTP = nx − 0.44`；画反了会把共模环从
+   负反馈变成正反馈。症状是"静态点偏高、闭环打满轨"，而此时器件值全对。
+4. **大小写分裂是系统性风险**：`VBPT`/`VBNL`/`VBN2` 三处内部网与端口不一致，会让三个电流源
+   栅极同时悬空。改名后判据是网表里大写计数归零。
+5. **OSSHNL-109**：`createNetlist returned nil` 且两侧 `schCheck` 都是 0 错误时，先看网表文件
+   时间戳是否更新；解法是每次都 `schCheck(cv)` 再 `dbSave(cv)`，`dbSave` 自身不更新抽取戳。
+6. **端子坐标必须显式打开 master 视图**：用 `inst~>master~>terminals`（惰性对象）取
+   `pin~>figs~>bBox` 恒为 nil；`dbOpenCellViewByType(lib cell "symbol" "" "r")` 打开后再取才有值。
