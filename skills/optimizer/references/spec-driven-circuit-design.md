@@ -459,3 +459,29 @@ The equilibrium of a passive dump is "zero net charge per cycle", which is NOT "
 exists. Making the control node a virtual ground - an amplifier between the sense network and the load gate - puts
 the error at Vref/A_cmfb, exactly like a continuous-time resistive CMFB. That is what the textbook's symmetric-OTA
 CMFB does, and it is the missing piece in this build.
+## Measure the CM plant BEFORE tuning the CMFB loop
+
+Before wrestling with an integrator's sign or its capacitor, sweep the controlled quantity against the control
+voltage with an ideal source and look at the slope. On the two-stage fully differential build the CM-vs-Vctrl curve
+was:
+
+| Vctrl (V) | CM (V) |
+|---|---|
+| 0.70 | 1.467 |
+| 0.75 | 1.368 |
+| 0.80 | 0.827 |
+| 0.85 | 0.557 |
+| 0.90 | 0.411 |
+
+i.e. the target CM = 0.9 V is reachable only in a ~10 mV window around Vctrl = 0.79 V, and the local plant gain is
+**-10.8 V/V**. With an amplifier of gain ~50 the loop gain is ~540 before the integrator, so *any* integration
+oscillates - the two polarities tried gave "runs away to -836 mV" and "limit cycle between the rails" respectively.
+Enlarging the integration capacitor only slows the ring, it does not fix it.
+
+Two lessons:
+
+1. Budget the loop gain against the plant: a healthy CMFB needs |T| ~ 20-40 total. If the plant alone gives 10, the
+   amplifier has almost no margin left.
+2. If the plant is that steep, linearise it first - bring both devices of the output stage into saturation around
+   the nominal CM (the steep region is where one of them sits in triode), or use a truly differential common-mode
+   loop whose plant is inherently gentle. That is a sizing/topology decision, not a compensation tweak.
