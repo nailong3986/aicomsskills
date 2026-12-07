@@ -505,3 +505,18 @@ Design rule: keep |T| = A_cmfb * K_plant at 20-40.
 A 50x amplifier against K_plant = 20 gives T = 1000 and any integrator rings; that is exactly what the two failed
 CMFB polarities showed. The passive dump version has A = 1 but its effective gain is diluted by the charge divider
 Cs/(Cs+Chold) and by leakage, which is why it settled stably yet with a 0.5 V static error.
+## A switched-capacitor CMFB sense cap must be switched on BOTH plates
+
+Wiring the sense capacitor permanently from the output to the control node looks natural and is wrong: because the
+output is a stiff source, the charge moved per cycle becomes Cs*(Vctrl - Vref) and the loop's equilibrium is
+Vctrl = Vref, completely independent of the common mode. Measured with the outputs clamped by ideal sources:
+
+| forced CM | Vctrl, cap tied to output | Vctrl, cap switched on both plates |
+|---|---|---|
+| 0.60 V | 0.9031 V | 0.6015 V |
+| 0.90 V | 0.9031 V | 0.9031 V |
+| 1.20 V | 0.9031 V | 1.2052 V |
+
+So put one plate at Vref and switch the other: sample to outp/outn in phi1, dump to the control node in phi2. With
+that fix the loop responds and, for a buffer gain of A ~ 5-7, the residual CM error fell from 497 mV (passive) to
+**63.5 mV**; larger gains (10-20) made it worse again (ringing), exactly as the A*K_plant budget predicts.
