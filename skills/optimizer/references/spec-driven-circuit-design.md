@@ -405,3 +405,32 @@ Correct approach, in this order:
   current at all (measured: ``VS:p = 0`` while the internal nodes looked perfectly healthy at 0.88/0.27/0.14 V);
 - only then wire it into the bias chain, and add a **startup transistor** (gate at VDD, drain at the mirror output)
   rather than a resistor, so the injected current shuts off once the loop is running.
+## gm/Id look-up tables in Spectre netlist mode (no Ocean needed)
+
+Spectre accepts device operating-point parameters directly in the save statement:
+
+    save M1:ids M1:gm M1:gds M1:vth M1:vgs M1:vds M1:cgs M1:cdd M1:gmoverid
+
+They land in the sweep file as `"M1:gm" "S" 1.52e-03 PROP(...)`, one block per swept point, so a lookup table
+needs nothing more than a single-transistor DC sweep per L. Measured tsmc18rf (W = 10 um, VDS = 0.9 V, tt, 27 C):
+
+| L | gm/Id | Vov | Id/W | self gain | fT |
+|---|---|---|---|---|---|
+| 0.18 um | 7.6 | 0.167 V | 46.8 uA/um | 36 | 24.4 GHz |
+| 0.5 um | 8.1 | 0.194 V | 17.4 uA/um | 147 | 5.4 GHz |
+| 1 um | 8.2 | 0.198 V | 9.6 uA/um | 244 | 1.9 GHz |
+| 2 um | 8.3 | 0.200 V | 4.6 uA/um | 422 | 0.52 GHz |
+
+PMOS is far weaker: at L = 0.5 um and gm/Id 7.8 the fT is only 0.98 GHz and Id/W 3.49 uA/um.
+
+**This table explains a whole class of "GBW won't budge" problems**: an opamp whose mirror load and cascodes sit at
+L = 2 um carries signal current through devices with fT of a few hundred MHz, so GBW cannot exceed that no matter how
+Cc is tuned. Rebuilding the same topology with the L = 0.5 um group moved GBW from 110 MHz to 290 MHz (x2.65) and
+cost 24 dB of gain - exactly the trade the table predicts.
+
+## The second stage must be sized from the FIRST stage's actual output level
+
+Step 5 of the gm/Id flow gives W from the design Vov, but the second-stage device sees `Vgs = Vout1` from the first
+stage, which is set by the mirror load (about 1.1 V here), not by the assumed overdrive. Sizing M6 for Vov = 0.19 V
+while its real Vgs implies Vov = 0.63 V gave a 7x current mismatch (16.8 mA vs 2.36 mA) and a rail-stuck output.
+Always re-derive the second stage from the simulated `Vout1`: W = 2*Id / (muCox*(W/L scale)*Vov_real^2).
