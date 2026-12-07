@@ -351,3 +351,20 @@ With error-amp gain A_e the residual common-mode error is roughly Vref/A_e. Meas
 Vcm tracked Vref with slope 1.000 from 0.60 V to 1.20 V. Raising A_e to 200 brings the offset to about 5 mV.
 Note the output CM was **independent of the input CM** (0.7 / 0.9 / 1.1 V gave the same result) - it is set by
 the load, which is exactly why CMFB is mandatory for any differential stage with a current-source load.
+## Replacing a fixed bias with a diode + mirror: size by equal Vsg
+
+When an ideal bias voltage has to become a real bias network, match the diode's gate-source voltage to the device
+it feeds rather than guessing a width:
+
+    Vov = sqrt(2 * Id / (mu*Cox * W/L))          for both devices
+    (W/L)_diode = (W/L)_main * (I_ref / I_main)  gives the same Vsg only when Vov is equal
+
+Worked example (0.18 um, PMOS): M7 is 180u/2u at 700 uA -> Vov = 0.455 V, Vsg = 0.95 V. The diode carries the
+40 uA reference, so W/L = 2*40u / (75u * 0.455^2) = 5.1, i.e. W ~ 10 um. A width sweep showed the real optimum at
+8 um (43 dB at 4u, 48 dB at 6u, 82.8 dB at 8u, 44.8 dB at 10u) - square law overestimates by ~25 % in moderate
+inversion, so always sweep +/-2 steps around the calculated value.
+
+Effect measured on the two-stage opamp: replacing the fixed VBP with the self-generated one kept the tt gain
+(83.2 -> 82.8 dB) and halved the supply-corner output drift (span 1.22 V -> 0.80 V). The residual drift came from
+the two cascode gate biases that were still ideal - a reminder that *every* bias pin has to come from the network,
+not just the dominant one.
