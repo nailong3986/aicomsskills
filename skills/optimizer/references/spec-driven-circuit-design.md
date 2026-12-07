@@ -638,3 +638,22 @@ Fix: keep the error amp as a pure difference but put the nominal value back with
 With that, the SC loop closed for the first time: the virtual ground held 1.128 V in the amplifying phase and the
 differential gain rose from 0.00 to 0.09 (peaks 0.41). Lengthening the amplifying phase from 400 ns to 2 us did not
 improve it (0.09 -> 0.11), so the remaining attenuation is in the SC charge transfer, not the op-amp's speed.
+## A/B the testbench: swap the op-amp, keep the SC network, and the guilty block names itself
+
+After many rounds of chasing a zero differential gain, replacing only the op-amp inside an otherwise untouched
+switched-capacitor network settled it in one run:
+
+| op-amp inside the same SC network | differential gain |
+|---|---|
+| behavioural (Ed/Ep/En + 1k + 2 pF) | **2.04** |
+| transistor level | 0.09 - 0.11 |
+
+So the SC network, clocking, capacitors and CMFB were all correct; the op-amp was the only offender. The discriminator
+data said why: ``ap - an`` genuinely reached 0.134 V peak-peak inside the loop, yet ``outp - outn`` stayed at zero.
+
+Root cause is a **common-mode range** mismatch that only shows up in the loop: an NMOS input pair needs
+Vcm >= Vth + Vov + Vtail ~= 0.87 V, and the SC virtual-ground node sags to 0.58-0.85 V in the amplifying phase, so the
+pair is off. Note the earlier "PMOS input pair is infeasible in 1.8 V" conclusion was wrong for a subtle reason: the
+testbench forced Vcm = 0.9 V (source node would need 1.8 V, no headroom), whereas inside the real SC loop the node
+sits at 0.58-0.85 V, which leaves 0.47 V of tail headroom and makes the PMOS pair perfectly feasible. Always evaluate
+the input-pair polarity against the common mode the *loop* produces, not the one the testbench imposes.
