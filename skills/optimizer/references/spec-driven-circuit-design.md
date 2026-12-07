@@ -690,3 +690,19 @@ Meanwhile, replacing the switched-capacitor output CMFB with a continuous resist
 first stage brought the output common mode to **0.895 V** (from 1.66 V) in one step - and removed a fatal rigid-branch
 short (two ideal sources driving one node, reported as `FATAL: loop of rigid branches (shorts)`). Conctining two
 ideal sources on a node is a wiring error, not a bias question.
+## A switched-capacitor adder/summer is exact only if the floating node's switch parasitics are counted
+
+Built the book's 图2.3 charge-redistribution adder (two 1 pF caps sampling in1/in2 in phi1 with the summing node
+grounded, then both far plates grounded in phi2 so the summing node floats):
+
+``V_s = -(Ca*in1 + Cb*in2)/(Ca + Cb + CL + Cpar)``
+
+Measured for in1 = 0.7 V, in2 = 0.9 V: -0.217 V with CL = 0.05 pF and -0.238 V with CL = 2 pF.
+
+The tell is that a **40x change in the hold capacitor moved the result by only 21 mV** - so the summing node carries
+about **2.7 pF of parasitic** from ten transmission gates (W = 10u/30u, L = 0.18u). The topology is right; the ratio
+is set by switch parasitics, not by the design capacitors.
+
+Practical rules: keep TGs feeding a floating/summing node small; prefer a **virtual-ground** summing node (its
+parasitic does not steal charge); or budget the parasitic explicitly. This is the same mechanism that dilutes the
+charge transfer in the mode-3 SC loop, and a common hidden reason a computed SC gain does not show up in simulation.
