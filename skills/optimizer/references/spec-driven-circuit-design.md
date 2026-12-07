@@ -706,3 +706,30 @@ is set by switch parasitics, not by the design capacitors.
 Practical rules: keep TGs feeding a floating/summing node small; prefer a **virtual-ground** summing node (its
 parasitic does not steal charge); or budget the parasitic explicitly. This is the same mechanism that dilutes the
 charge transfer in the mode-3 SC loop, and a common hidden reason a computed SC gain does not show up in simulation.
+## A node where two current sources oppose is a snap point - a common-mode loop cannot hold it by tuning
+
+The first stage of the mode-3 amplifier is a PMOS tail (through the input pair) pulling up against NMOS
+current-source loads pulling down. Walking the load gate VBNL and dumping every device's current showed:
+
+| VBNL | o1 | tail | pair | load |
+|---|---|---|---|---|
+| 0.50 V | 1.692 V | 331 uA | 165 uA | 165 uA |
+| 0.55 V | 0.077 V | 513 uA | 257 uA | 257 uA |
+| 0.60-0.90 V | 0.01-0.04 V | 513 uA | 257 uA | 257 uA |
+
+**There is no VBNL at which o1 = 1.10 V.** A 50 mV move on the load gate throws the output 1.6 V: the node's I-V
+curve is a snap, not a soft characteristic. That is why the common-mode loop latched in whichever direction it
+started - not a wrong polarity and not a gain that was too small. Two rounds of polarity/gain tuning were aimed at
+the wrong layer.
+
+The fix is to **soften the node**, not to tune the loop:
+
+- put a resistor in parallel with the current-source load (R ~ Vov/I ~ 1 kOhm here);
+- or diode-connect the load and put a resistor in series;
+- or keep the load and make the CMFB a weak trim (A = 0.05-0.2) so the operating point stays near the design.
+
+Also seen: the tail delivered 513 uA where 290 uA was designed (VBPT 1.110), i.e. always re-check the bias currents
+against the design values before blaming the loop.
+
+The same physics explains the 15-transistor op-amp's strong common-mode dependence of its offset (4.6 mV at 0.9 V vs
+105 mV at 1.1 V): the first-stage gain swings with the operating point of an opposing-current node.
