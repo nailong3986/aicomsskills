@@ -18,17 +18,19 @@
   },
   "corners": [
     "tt/27/1.8",
-    "tt/27/1.62",
-    "tt/27/1.98",
-    "ss/27/1.8",
-    "ff/27/1.8"
+    "tt/-40/1.8",
+    "tt/125/1.8",
+    "ss/-40/1.62",
+    "ss/125/1.62",
+    "ff/-40/1.98",
+    "ff/125/1.98"
   ],
   "reference": {
-    "skeleton": "教材 4.3/4.3.6/4.3.7 三种开关",
+    "skeleton": "教材 4.3 / 4.3.6 / 4.3.7",
     "metrics": {
-      "nmos_low_v": 60,
-      "pmos_high_v": 86,
-      "tg_flat": 124
+      "nmos_low_v_ohm": 60,
+      "pmos_high_v_ohm": 86,
+      "tg_flat_ohm": 124
     },
     "seeds": [
       "NMOS 10u/0.18u",
@@ -49,37 +51,37 @@
     {
       "step": 1,
       "change": "用理想电流源测 Ron",
-      "note": "多解：解到“开关截止”分支，报 89 kΩ（真值 ~340 Ω）",
       "status": "FAIL",
-      "worst": "见 note"
+      "worst": "89 kΩ（真值 ~340 Ω）",
+      "note": "开关 + 理想电流源是多解电路，解到了“开关截止”分支"
     },
     {
       "step": 2,
       "change": "改用 0 V 电压源当电流表",
-      "note": "根唯一但偏置错了：NMOS 的 Vgs 恒为 VDD，与输入电平无关",
       "status": "FAIL",
-      "worst": "见 note"
+      "worst": "偏置错误",
+      "note": "根唯一但 NMOS 的 Vgs 恒为 VDD，与输入电平无关，曲线无物理意义"
     },
     {
       "step": 3,
-      "change": "改为 10 µA + 1 MΩ 跨接 out→in",
-      "note": "正确：NMOS 60 Ω→56 kΩ、PMOS 86 Ω→36 kΩ、TG 57–124 Ω",
+      "change": "10 µA + 1 MΩ 从 out 跨回 in",
       "status": "PASS",
-      "worst": "见 note"
+      "worst": "NMOS 1.5 V 处 56 kΩ（器件固有）",
+      "note": "正确测法：伪根被杀、加载可忽略；三曲线出图"
     },
     {
       "step": 4,
-      "change": "CMOS 传输门先测出与 PMOS 完全重合",
-      "note": "clk 停在 0.9 V 未恢复，NMOS 全程关闭",
-      "status": "PASS",
-      "worst": "见 note"
+      "change": "CMOS 传输门初测与 PMOS 完全重合",
+      "status": "FAIL",
+      "worst": "clk 停在 0.9 V",
+      "note": "早期调试改了 VCLK 未恢复，NMOS 全程关闭"
     },
     {
       "step": 5,
-      "change": "栅压自举（行为级 vg = vin + VDD）",
-      "note": "Ron 14–27 Ω 全程平坦；对照普通开关 20 Ω→51.8 kΩ",
+      "change": "栅压自举（vg = vin + VDD）",
       "status": "PASS",
-      "worst": "见 note"
+      "worst": "Ron 35 Ω @ tt/125",
+      "note": "7 角下自举 Ron 12–35 Ω；对照普通开关 19.5–43.5 kΩ"
     }
   ],
   "corners_latest": {
@@ -95,61 +97,90 @@
         24
       ]
     },
-    "tt/27/1.62": {
+    "tt/-40/1.8": {
       "plain_ron_ohm": [
-        21,
-        309,
-        47526
+        15,
+        58,
+        36367
       ],
       "bootstrap_ron_ohm": [
-        17,
-        25,
-        27
+        16,
+        13,
+        14
       ]
     },
-    "tt/27/1.98": {
+    "tt/125/1.8": {
       "plain_ron_ohm": [
-        18,
-        42,
-        17603
+        28,
+        90,
+        27609
       ],
       "bootstrap_ron_ohm": [
-        15,
         22,
+        25,
+        35
+      ]
+    },
+    "ss/-40/1.62": {
+      "plain_ron_ohm": [
+        17,
+        126,
+        43497
+      ],
+      "bootstrap_ron_ohm": [
+        18,
+        16,
         23
       ]
     },
-    "ss/27/1.8": {
+    "ss/125/1.62": {
       "plain_ron_ohm": [
-        23,
-        133,
-        39762
+        33,
+        154,
+        34978
       ],
       "bootstrap_ron_ohm": [
-        18,
-        21,
-        30
+        27,
+        31,
+        34
       ]
     },
-    "ff/27/1.8": {
+    "ff/-40/1.98": {
       "plain_ron_ohm": [
-        17,
-        45,
-        24561
+        13,
+        35,
+        28414
       ],
       "bootstrap_ron_ohm": [
-        18,
-        15,
-        15
+        14,
+        12,
+        12
+      ]
+    },
+    "ff/125/1.98": {
+      "plain_ron_ohm": [
+        23,
+        58,
+        19507
+      ],
+      "bootstrap_ron_ohm": [
+        19,
+        20,
+        28
       ]
     }
   },
   "comparison": {
-    "vs_plain": "自举把 1.4 V 处的 Ron 从 22.9 kΩ 压到 21 Ω（1094 倍）"
+    "vs_plain": "1.5 V 处：普通开关 19.5–43.5 kΩ，自举 12–28 Ω（3 个数量级）"
   },
   "outcome": {
     "status": "PASS",
-    "reason": "自举 Ron 全程 ≤30 Ω；普通开关在 1.5 V 处 17.6–47.5 kΩ（5 个角一致）",
+    "reason": "自举 Ron 在 7 个角下均 ≤35 Ω（目标 ≤200 Ω）；普通开关在高电平彻底失效",
+    "min_gain_db": null,
+    "min_ugf_mhz": null,
+    "min_pm_deg": null,
+    "max_power_uw": null,
+    "vout_range_v": null,
     "alternate_verdict": null
   },
   "artifacts": [
@@ -158,8 +189,8 @@
   ],
   "lessons": [
     "测开关 Ron 不能用理想电流源串联（多解），也不能把输出钳到 0 V（偏置错）",
-    "测 Ron 只能取导通相窗口，平均窗口会把关断相算进去",
-    "理想开关用 Spectre 的 relay（vt1 < vt2），nch 的结二极管会造伪直流通路",
-    "本组 5 个角为 3 个工艺角 + 2 个电源角；手写网表未带 temp 选项，温度未扫（已知限制）"
+    "测 Ron 只能取导通相窗口；平均窗口会把关断相算进去（曾报 12–25 kΩ 的荒谬值）",
+    "理想开关用 Spectre 的 relay（vt1 < vt2）；nch 的结二极管会造伪直流通路",
+    "自举的收益随温度/工艺角放大：ss/125 处普通开关 34.9 kΩ，自举 34 Ω"
   ]
 }
