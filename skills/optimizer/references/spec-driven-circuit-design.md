@@ -434,3 +434,16 @@ Step 5 of the gm/Id flow gives W from the design Vov, but the second-stage devic
 stage, which is set by the mirror load (about 1.1 V here), not by the assumed overdrive. Sizing M6 for Vov = 0.19 V
 while its real Vgs implies Vov = 0.63 V gave a 7x current mismatch (16.8 mA vs 2.36 mA) and a rail-stuck output.
 Always re-derive the second stage from the simulated `Vout1`: W = 2*Id / (muCox*(W/L scale)*Vov_real^2).
+## A bias network fixes the bias nodes, not the output common mode
+
+Building the whole bias chain (one resistor + diode + mirrors) replacing every ideal source is worth doing - measured,
+the reference node stayed within +/-3.2 % over seven corners and the PMOS bias tracked the supply as VDD - Vsg. But
+the amplifier output still drifted 0.22-1.51 V across the same corners, because the second stage's gate is the first
+stage's output level, which is set by the mirror load's Vsg and therefore does NOT scale with the PMOS bias.
+
+Both biases are individually correct and the operating point still walks: the bias network sets the DC *currents*,
+while the output CM has to be closed by common-mode feedback. That is exactly why the textbook puts 5.3.1 (bias) and
+5.3.2 (CMFB) next to each other. Do not expect a supply-tracking bias to centre the output.
+
+Also note: with the L = 0.5 um device group the intrinsic gain drops (147 vs 422 at L = 2 um), so the output is *more*
+sensitive to current mismatch than the slow design was - the bandwidth-for-gain trade shows up as CM fragility.
