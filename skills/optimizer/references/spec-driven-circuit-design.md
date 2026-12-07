@@ -657,3 +657,20 @@ pair is off. Note the earlier "PMOS input pair is infeasible in 1.8 V" conclusio
 testbench forced Vcm = 0.9 V (source node would need 1.8 V, no headroom), whereas inside the real SC loop the node
 sits at 0.58-0.85 V, which leaves 0.47 V of tail headroom and makes the PMOS pair perfectly feasible. Always evaluate
 the input-pair polarity against the common mode the *loop* produces, not the one the testbench imposes.
+## The input-pair polarity follows the common mode the LOOP produces
+
+The SC loop settles its summing node at whatever the charge balance dictates - measured 0.6-0.9 V in the
+amplifying phase. Two consequences for the op-amp:
+
+- an NMOS input pair needs Vcm >= Vth + Vov + Vtail ~= 0.87 V, so it is OFF in that window (measured gain 0.09);
+- a PMOS input pair works there, with 0.47 V of tail headroom, **provided the second stage is also PMOS** (a PMOS
+  common-source lets a 1.1 V first-stage output still deliver a 0.9 V output; an NMOS common-source would need
+  Vgs ~1.4 V).
+
+Switching to that combination moved the same SC network from gain 0.09 / CM error +88 mV to **gain 0.56 / CM error
+-1 mV** in one step.
+
+A counter-intuitive side result: raising the first-stage CMFB sense resistors from 100 k to 10 M (to stop loading the
+first stage) and shrinking Cc from 0.7 p to 0.2 p made both metrics *worse* (CM -66 mV, gain 0.15), because the DC
+operating point of o1 drifted (1.03 V vs 0.62 V). In this loop the sense branch is also the DC path that defines the
+operating point - do not treat it as pure loading.
