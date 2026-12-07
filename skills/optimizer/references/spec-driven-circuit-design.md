@@ -777,3 +777,16 @@ Peak-to-peak numbers from `tran` say nothing about where a node is *biased*.
 Result at tt/27/1.8: differential gain **2.00** (range 1.82-2.26) and output common-mode error **+8 mV**.
 At ff it holds 2.00. At ss it collapses (gain 0.09) because mobility halves the current at the same bias - an
 honest corner failure that needs a self-bias (or per-corner tail current) to fix.
+## Loop authority must oppose the corner drift
+
+The mode-3 first-stage common-mode loop can only pull its node **down** (it drives NMOS current-sink loads).
+Softening that node with a resistor made the node voltage track the bias current, so at the slow corner the node
+fell by itself - in the *same* direction the loop could push - and the loop ran out of authority (gain collapsed to
+0.09, common-mode error 104 mV).
+
+Replacing the resistor with a **two-diode stack** inverts the corner behaviour: o1 ~ 2(Vth + Vov) rises at the slow
+corner (higher Vth) and depends on current only as sqrt, so the loop always has room to pull it down.
+
+Result across five corners: common-mode error **5-28 mV** (spec 50) with gain **1.71-1.93**, versus 0.09 and +104 mV
+before. Design rule: check the *direction* in which the loop can act, then choose a softening element whose corner
+drift runs the opposite way.
