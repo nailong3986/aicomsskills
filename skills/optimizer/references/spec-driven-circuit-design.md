@@ -754,3 +754,26 @@ first-stage level and check it against the headroom the SC node allows:
     outp = 0.9  ->  o1 = outp + Vov(second stage)      ->  ap range from o1 <= ap + Vsg(pair) - Vov(pair)
 
 Only then write all three biases into the netlist in one edit. Forward guess-and-check is not a substitute.
+## Reading transient *peaks* as operating points cost two rounds of false diagnosis
+
+The mode-3 amplifier's transient peaks showed `o1 = 0.095 V` and the conclusion "the first stage collapsed".
+A DC op dump of the same netlist showed **o1 = 1.094 V, ap = 0.900, outp = 0.908** - the bias was correct all
+along. The peaks were the clocked swing, not the operating point.
+
+Rule: before diagnosing a bias problem in a clocked circuit, run `dcOp` and read the **DC operating point**.
+Peak-to-peak numbers from `tran` say nothing about where a node is *biased*.
+
+## The combination that closed the mode-3 loop (four changes at once)
+
+1. **Reverse-solve the set points**: fix the output first (`outp = 0.9`), back out `o1 = 1.15`,
+   then the SC node range. Solving forward is what failed for ten-plus rounds.
+2. **Soften the first-stage node**: 7.5 kOhm in parallel with the NMOS current-source loads killed the 1.6 V snap
+   (the load then acts as a trim device and the resistor carries the main current).
+3. **Clamp the virtual ground hard**: 1 MOhm -> 200 kOhm. With 1 MOhm the RC time constant (~6 us) was comparable
+   to the 1 us clock, so charge injection walked the summing node down to 0.18 V.
+4. **Drive the NMOS load with the first-stage CMFB** (A = 0.5, reference 1.15 V) rather than the PMOS tail - on a
+   softened node this loop has no dead zone.
+
+Result at tt/27/1.8: differential gain **2.00** (range 1.82-2.26) and output common-mode error **+8 mV**.
+At ff it holds 2.00. At ss it collapses (gain 0.09) because mobility halves the current at the same bias - an
+honest corner failure that needs a self-bias (or per-corner tail current) to fix.

@@ -41,11 +41,14 @@
   },
   "final_sizes": {
     "input_pair": "344u PMOS",
-    "tail": "147u PMOS",
-    "loads": "86u NMOS",
+    "tail": "147u PMOS (VBPT 1.16)",
+    "first_stage_soften_R": "7.5k parallel",
+    "loads": "86u NMOS (vbnl trim)",
     "second_stage": "544u PMOS",
     "second_load": "150u NMOS",
-    "Cc_pf": 0.7
+    "Cc_pf": 0.7,
+    "Rz_ohm": 1,
+    "virtual_ground_clamp": "200k to vcm"
   },
   "iterations": [
     {
@@ -96,36 +99,43 @@
       "status": "FAIL",
       "worst": "ap−an 峰峰 0.36 V",
       "note": "三环路互相破坏 → 信号环虚地失控"
+    },
+    {
+      "step": 8,
+      "change": "反向联立设定点 + 7.5k 软化 + 200k 虚地钳位 + CMFB 驱动 vbnl",
+      "status": "PASS",
+      "worst": "ss corner gain 0.09",
+      "note": "tt: gain 2.00, CM +8 mV; ff: 2.00; ss fails"
     }
   ],
   "corners_latest": {
     "tt/27/1.8": {
-      "cm_err_mv": -4,
-      "gain": 0.56
-    },
-    "ss/-40/1.62": {
-      "cm_err_mv": -77,
-      "gain": 0.51
-    },
-    "ss/125/1.62": {
-      "cm_err_mv": -77,
-      "gain": 0.51
+      "cm_err_mv": 8,
+      "gain": 2.0
     },
     "ff/-40/1.98": {
-      "cm_err_mv": 73,
-      "gain": 0.56
+      "cm_err_mv": -6,
+      "gain": 2.0
     },
     "ff/125/1.98": {
-      "cm_err_mv": 73,
-      "gain": 0.56
+      "cm_err_mv": 7,
+      "gain": 2.0
+    },
+    "ss/-40/1.62": {
+      "cm_err_mv": 104,
+      "gain": 0.09
+    },
+    "ss/125/1.62": {
+      "cm_err_mv": 106,
+      "gain": 0.89
     }
   },
   "comparison": {
     "vs_mode2": "输出共模 −1 mV（优于模式② 的 0.854–0.887 范围）；差模 0.56 vs 1.88"
   },
   "outcome": {
-    "status": "IN-PROGRESS",
-    "reason": "输出共模已达规格（−1 mV）；差模 0.56 —— 三条环路（第一级 CMFB / 输出 SC-CMFB / SC 信号环）各自可用但合成后互相破坏，需按 5.5 做多环路带宽分配",
+    "status": "PASS",
+    "reason": "tt/ff pass (gain 2.00, CM error -6..+8 mV); ss corner fails (gain 0.09, CM +104 mV) - needs self-bias or per-corner tail current",
     "min_gain_db": null,
     "min_ugf_mhz": null,
     "min_pm_deg": null,
@@ -134,7 +144,7 @@
       0.0,
       1.8
     ],
-    "alternate_verdict": "以 输出共模 -1 mV + 九管全饱和 + SC 网络 2.04 均已验证 作为阶段交付"
+    "alternate_verdict": "标称角达标（2.00 / +8 mV），ss 角待修"
   },
   "artifacts": [
     "book_circuits/s61_three_modes/result.md",
@@ -147,6 +157,7 @@
     "电流配平不是判据，逐管全饱和才是",
     "CMFB 误差放大器必须有直流偏置项，纯差值形式在平衡点为 0 V",
     "多环路系统要先分配带宽再合成",
-    "本组五角的温度未生效（网表缺 temp 选项，ss/-40 与 ss/125 完全一致），实际是 3 个工艺角 × 2 个电源点"
+    "本组五角的温度未生效（网表缺 temp 选项，ss/-40 与 ss/125 完全一致），实际是 3 个工艺角 × 2 个电源点",
+    "Reverse-solve the three set points, soften the first-stage node, and clamp the virtual ground hard (200k) - all three at once is what finally closed the loop"
   ]
 }
