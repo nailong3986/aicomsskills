@@ -463,7 +463,141 @@ def cmd_lint(a):
     return 0 if not broken else 1
 
 
+BRIEF_SECTIONS = ["## 一、拓扑要求", "## 二、交付结构", "## 三、绘图要求",
+                  "## 四、验证要求", "## 五、交付证据"]
+BRIEF_HEADERS = ["task_id", "case_id", "mode", "引用用例", "targets"]
+
+
+def tasks_root():
+    return os.path.join(ROOT, "tasks")
+
+
+def cmd_brief_new(a):
+    """建任务目录 + 从模板生成任务书骨架（预填 case 的 targets / 拓扑 / 引用行）。"""
+    d = os.path.join(tasks_root(), a.task)
+    for sub in ("", "figures", "netlist", "notes"):
+        os.makedirs(os.path.join(d, sub), exist_ok=True)
+    case, cite = None, "无用例可用"
+    if a.case:
+        try:
+            case = load(a.case)
+        except SystemExit:
+            case = None
+        if case:
+            cite = (f"case {case['case_id']} ({case.get('pdk','?')}, "
+                    f"{case.get('outcome',{}).get('status','?')}, "
+                    f"{len(case.get('iterations', []))} steps)")
+    targets = json.dumps((case or {}).get("targets", {}), ensure_ascii=False)
+    topo = (case or {}).get("topology_family", "")
+    tmpl = f"""# 任务书 v1
+
+| 字段 | 值 |
+|---|---|
+| task_id | {a.task} |
+| case_id | {(case or {}).get('case_id', '')} |
+| mode | {a.mode} |
+| 引用用例 | {cite} |
+| targets | {targets} |
+
+## 一、拓扑要求
+
+1. 拓扑族：{topo or '（待填）'}
+
+| 器件 | 作用 | W/L | m | D | G | S | B |
+|---|---|---|---|---|---|---|---|
+|  |  |  |  |  |  |  |  |
+
+## 二、交付结构
+
+1. DUT schematic：
+2. DUT symbol：
+3. `_tb`：
+4. 归属（补偿在 DUT、负载在 TB）：
+
+## 三、绘图要求
+
+1. 对称排布；
+2. 信号左进右出，VDD 上、VSS 下；
+3. 局部网络真实导线，电源/地可用全局标签；
+4. 每个 MOS bulk 明确；
+5. 避免导线穿过无关引脚；
+6. 名称/尺寸/标签可读。
+
+## 四、验证要求
+
+1. Check and Save；
+2. `netlist --recreate`；
+3. 对照第一节连接表核验器件数量/参数/D-G-S-B/symbol 端口映射；
+4. 跑 DC / AC /（需要时）tran，记录设置与未通过项；
+5. 修改落到 schematic 后再 netlist 与仿真。
+
+## 五、交付证据
+
+- [ ] 原生 cellview
+- [ ] 原理图截图（`figures/`）
+- [ ] 连接与参数表
+- [ ] netlist（`netlist/`）
+- [ ] 仿真结果
+- [ ] 修改记录
+
+## 符合性对照（交付时填）
+
+| # | 任务书条目 | 符合 / 偏离 | 证据 | 理由（偏离必填） |
+|---|---|---|---|---|
+| 1 |  |  |  |  |
+
+## changelog
+
+- v1 — 待冻结。
+"""
+    with open(os.path.join(d, "brief.md"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(tmpl)
+    rep = os.path.join(d, "report.md")
+    if not os.path.exists(rep):
+        with open(rep, "w", encoding="utf-8", newline="\n") as f:
+            f.write(f"# 交付报告 —— {a.task}\n\n## 任务书符合性对照\n\n"
+                    "| # | 任务书条目 | 符合 / 偏离 | 证据 | 理由 |\n"
+                    "| --- | --- | --- | --- | --- |\n\n"
+                    "## 离线已验证\n\n## 真机已验证\n\n## 结论\n\n## 未通过项\n")
+    print(f"created {d}\n  brief.md (v1, 待冻结)\n  report.md\n"
+          "  任务书需先给用户看，确认后才算冻结")
+
+
+def cmd_brief_check(a):
+    d = a.task if os.path.isabs(a.task) or os.path.sep in a.task \
+        else os.path.join(tasks_root(), a.task)
+    bf = os.path.join(d, "brief.md") if os.path.isdir(d) else d
+    if not os.path.exists(bf):
+        sys.exit(f"missing brief: {bf}")
+    text = open(bf, encoding="utf-8").read()
+    bad = []
+    for h in BRIEF_SECTIONS:
+        if h not in text:
+            bad.append(f"缺节: {h}")
+    for k in BRIEF_HEADERS:
+        if k not in text:
+            bad.append(f"表头缺字段: {k}")
+    m = re.search(r"\|\s*targets\s*\|\s*(.*?)\s*\|", text)
+    if not m or m.group(1) in ("", "{}"):
+        bad.append("targets 为空：判据必须先定")
+    sec1 = text.split("## 二、")[0] if "## 二、" in text else text
+    rows = [ln for ln in sec1.splitlines()
+            if ln.strip().startswith("|") and ln.count("|") >= 9]
+    filled = [ln for ln in rows if ln.strip(" |-\t") and "器件" not in ln]
+    if not filled and "本节不适用" not in sec1:
+        bad.append("第一节器件表为空且未写 '本节不适用'")
+    if "符合性对照" not in text:
+        bad.append("缺 '符合性对照' 章")
+    if bad:
+        print("BRIEF CHECK: FAIL")
+        for b in bad:
+            print("  - " + b)
+        sys.exit(1)
+    print(f"BRIEF CHECK: OK  ({bf})")
+
+
 def main():
+
     p = argparse.ArgumentParser(description="design case recorder")
     sub = p.add_subparsers(dest="cmd", required=True)
 
@@ -500,6 +634,16 @@ def main():
     ct.add_argument("--lesson", dest="index", type=int, default=None)
     ct.add_argument("--iter", type=int, default=None)
     ct.set_defaults(func=cmd_cite)
+
+    b = sub.add_parser("brief", help="任务书：建目录/检查")
+    bs = b.add_subparsers(dest="brief_cmd", required=True)
+    bn = bs.add_parser("new"); bn.add_argument("--task", required=True)
+    bn.add_argument("--case", default="")
+    bn.add_argument("--mode", default="fresh-design",
+                    choices=["fresh-design", "size-only", "resume"])
+    bn.set_defaults(func=cmd_brief_new)
+    bc = bs.add_parser("check"); bc.add_argument("--task", required=True)
+    bc.set_defaults(func=cmd_brief_check)
 
     li = sub.add_parser("lint", help="报告历史缺口（缺 signoff_corners / PASS 但缺角）")
     li.set_defaults(func=cmd_lint)

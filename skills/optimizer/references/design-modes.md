@@ -61,6 +61,10 @@ python design_cases/case_record.py cite --case <id> --lesson <i>       # 报告�
 
 `case: <id> ...` 这一行要么出现在报告里，要么写"无用例可用"——不许静默跳过。
 
+**任务书是 mode 决策的落点**：判完 mode 就按 [design-brief-template.md](design-brief-template.md)
+写任务书（`tasks/<date>-<slug>/brief.md`，表头带 mode 与引用用例）。size-only 的白名单参数写进任务书
+表头；size-only 的第 1/3 节可写"沿用现有 cellview，本节不适用"，但不许删节。画图前任务书必须已冻结。
+
 在现有用例/迭代记录上扩展，不新建一套“记忆系统”：
 
 - **任务**：`task_id`、`case_id`、`mode`、`source_design`、`resume_from`、复用许可及来源。
