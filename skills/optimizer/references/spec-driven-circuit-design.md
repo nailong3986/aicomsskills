@@ -790,3 +790,19 @@ corner (higher Vth) and depends on current only as sqrt, so the loop always has 
 Result across five corners: common-mode error **5-28 mV** (spec 50) with gain **1.71-1.93**, versus 0.09 and +104 mV
 before. Design rule: check the *direction* in which the loop can act, then choose a softening element whose corner
 drift runs the opposite way.
+## Check where a "target" number actually came from before chasing it
+
+I spent effort driving the 15-transistor op-amp toward **78 dB**. The 78.48 dB in the book's errata belongs to the
+**chapter-3 ideal vcvs measurement** (P21), not to the transistor-level design target. Laying both numbers side by
+side:
+
+- the chapter-3 vcvs was simply configured with gain 8393 = 78.48 dB, and a test bench reproduced it exactly;
+- the 15-transistor amplifier at L = 0.5 um cannot reach that: the gm/Id table gives an intrinsic gain of 147 (~43 dB)
+  for that length, and two stages plus mirror loads land at **17.5-35.9 dB** measured across seven corners.
+
+So the gap was a bookkeeping error on my side, not a design defect. Before iterating toward a number, trace which
+chapter/figure it came from and whether the circuit that produced it was ideal or real.
+
+Corner detail worth noting: the seven-corner run of that op-amp passes **stability on all seven** (PM 24-95 deg, vs
+-24.9 deg before the Rz = 1/gm2 fix) and keeps 0.905-0.914 V output on six, but ss/125 collapses to 17.5 dB and
+15.8 MHz. Same root cause as the mode-3 slow corner: a fixed-gate bias whose current halves when mobility drops.

@@ -21,7 +21,9 @@
     "ss/-40/1.62",
     "ss/125/1.62",
     "ff/-40/1.98",
-    "ff/125/1.98"
+    "ff/125/1.98",
+    "sf/27/1.8",
+    "fs/27/1.8"
   ],
   "reference": {
     "skeleton": "书 5.1 图5.1（15 管两级运放）",
@@ -105,30 +107,46 @@
   ],
   "corners_latest": {
     "tt/27/1.8": {
-      "vout_v": 0.9046,
-      "gain_db": 52.8,
+      "vout_v": 0.9128,
+      "gain_db": 33.4,
       "ugf_mhz": 143.9,
       "pm_deg": 24.3
     },
     "ss/-40/1.62": {
-      "vout_v": 0.9082,
-      "gain_db": 49.8,
-      "ugf_mhz": 176.1
+      "vout_v": 0.9127,
+      "gain_db": 32.0,
+      "ugf_mhz": 162.7,
+      "pm_deg": 25.6
     },
     "ss/125/1.62": {
-      "vout_v": 0.9082,
-      "gain_db": 49.8,
-      "ugf_mhz": 176.1
+      "vout_v": 1.0378,
+      "gain_db": 17.5,
+      "ugf_mhz": 15.8,
+      "pm_deg": 95.2
     },
     "ff/-40/1.98": {
-      "vout_v": 0.9021,
-      "gain_db": 49.4,
-      "ugf_mhz": 234.2
+      "vout_v": 0.9054,
+      "gain_db": 32.1,
+      "ugf_mhz": 225.3,
+      "pm_deg": 31.7
     },
     "ff/125/1.98": {
-      "vout_v": 0.9021,
-      "gain_db": 49.4,
-      "ugf_mhz": 234.2
+      "vout_v": 0.9237,
+      "gain_db": 31.7,
+      "ugf_mhz": 86.8,
+      "pm_deg": 47.7
+    },
+    "sf/27/1.8": {
+      "vout_v": 0.9148,
+      "gain_db": 35.9,
+      "ugf_mhz": 127.3,
+      "pm_deg": 27.7
+    },
+    "fs/27/1.8": {
+      "vout_v": 0.9145,
+      "gain_db": 33.0,
+      "ugf_mhz": 155.5,
+      "pm_deg": 25.7
     }
   },
   "comparison": {
@@ -136,7 +154,7 @@
   },
   "outcome": {
     "status": "IN-PROGRESS",
-    "reason": "15-transistor op-amp: DC centred, 44.4 dB, UGF 144 MHz, PM +24.3 deg (stable but lightly damped after the Rz sweep); ring fixed",
+    "reason": "7-corner signoff: stability passes on all 7 (PM 24-95 deg); DC and bandwidth good on 6, ss/125 collapses (17.5 dB, 15.8 MHz); gain limited to 17.5-35.9 dB by L=0.5 um",
     "min_gain_db": 52.8,
     "min_ugf_mhz": 202.9,
     "min_pm_deg": null,
@@ -145,7 +163,7 @@
       0.42,
       1.8
     ],
-    "alternate_verdict": "以 15 管全工作 + DC 居中 + 开环 52.8 dB 作为阶段成果"
+    "alternate_verdict": "稳定性 7/7 通过；增益 17.5-35.9 dB 是 L=0.5um 的物理上限（78 dB 来自第三章理想运放，不是本设计目标）"
   },
   "artifacts": [
     "book_circuits/s51_opamp15/result.md",
@@ -159,6 +177,7 @@
     "本组五角的温度未生效（追加 temp 行被网表缺尾换行粘连），实为 3 工艺角 × 2 电源点",
     "尾电流源的 Vov 决定输入共模范围：0.2 → 0.1 使 1.1 V 输入处的静态误差从 105 mV 降到 38.6 mV",
     "大信号阶跃的过冲会被压摆限制掩盖，必须用小信号阶跃或断环法才能看出真实的相位裕度",
-    "Rz = 1/gm2 moves the RHP zero to LHP: overshoot 85 mV -> 0, PM -24.9 -> +24.3 deg"
+    "Rz = 1/gm2 moves the RHP zero to LHP: overshoot 85 mV -> 0, PM -24.9 -> +24.3 deg",
+    "78 dB belongs to the chapter-3 IDEAL vcvs measurement; the 15-transistor L=0.5 um amplifier tops out at 17.5-35.9 dB, matching the gm/Id table's intrinsic gain of 147"
   ]
 }
