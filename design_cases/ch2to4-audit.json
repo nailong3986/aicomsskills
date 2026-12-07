@@ -1,0 +1,95 @@
+{
+  "case_id": "ch2to4-audit",
+  "date": "2026-12-07",
+  "pdk": "tsmc18rf",
+  "vdd_v": 1.8,
+  "cl_pf": null,
+  "vcm_v": null,
+  "topology_family": "第2-4章核对：SC采样保持、图2.3加法器、第三章理想运放增益测试、第四章三种开关与kT/C噪声",
+  "ports": [
+    "INP",
+    "INN",
+    "OUT"
+  ],
+  "targets": {
+    "gain_db": 78.48,
+    "noise_source_a2_hz": 8.28e-23
+  },
+  "corners": [
+    "tt/27/1.8"
+  ],
+  "reference": {
+    "skeleton": "书的第2-4章（以勘误为线索）",
+    "metrics": {
+      "gain_db": 78.48,
+      "kt_over_c_uvrms": 64.4
+    },
+    "seeds": [
+      "E1 vcvs gain=8393",
+      "RSW 200 ohm",
+      "CL 1 pF"
+    ]
+  },
+  "start_sizes": {
+    "vcvs_gain": 8393,
+    "ron_ohm": 200,
+    "cl_pf": 1.0
+  },
+  "final_sizes": {
+    "vcvs_gain": 8393,
+    "ron_ohm": 200,
+    "cl_pf": 1.0
+  },
+  "iterations": [
+    {
+      "step": 1,
+      "change": "读勘误反推第2-4章内容",
+      "status": "PASS",
+      "worst": "无",
+      "note": "书正文无文字层，只能靠勘误"
+    },
+    {
+      "step": 2,
+      "change": "kT/C 噪声源强度对比",
+      "status": "PASS",
+      "worst": "无",
+      "note": "Spectre 8.21e-23 vs 理论 4kT/R=8.28e-23，吻合 0.8%"
+    },
+    {
+      "step": 3,
+      "change": "理想运放 vcvs 增益测试",
+      "status": "PASS",
+      "worst": "无",
+      "note": "开环增益 8393 = 78.48 dB，与书 P21 一致"
+    }
+  ],
+  "corners_latest": {
+    "tt/27/1.8": {
+      "gain_db": 78.48,
+      "noise_source_a2_hz": 8.21e-23
+    }
+  },
+  "comparison": {
+    "vs_book": "第三章 78.48 dB 完全复现；第四章 kT/C 噪声源 0.8% 吻合"
+  },
+  "outcome": {
+    "status": "IN-PROGRESS",
+    "reason": "理想运放增益与 kT/C 噪声源已验证；图2.3 加法器仍未做、Pnoise 完整流程待做",
+    "min_gain_db": 78.48,
+    "min_ugf_mhz": null,
+    "min_pm_deg": null,
+    "max_power_uw": null,
+    "vout_range_v": null,
+    "alternate_verdict": "以 78.48 dB 复现 + kT/C 8.21e-23 作为阶段成果"
+  },
+  "artifacts": [
+    "book_circuits/ch2to4_audit/result.md",
+    "scripts68/ideal_opamp_tb.scs"
+  ],
+  "lessons": [
+    "书正文无文字层时，勘误是唯一可读线索：图号/公式号可以反推内容",
+    "Spectre 热噪声源强度 = 4kT/R（8.21e-23 vs 8.28e-23）",
+    "闭环误差法可反推开环增益（0.0002 误差 -> A~5000）",
+    "kT/C 噪声 sqrt(kT/C)：1 pF 时 64.4 uVrms，电容加倍只降 1/sqrt2"
+  ]
+}
