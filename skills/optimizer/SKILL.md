@@ -37,6 +37,7 @@ converging is not a signoff, and only the full 7-corner set on the final version
 | You are about to… | Read |
 | --- | --- |
 | decide which mode a task is in, what it may reuse, and what must be recorded | [design-modes.md](references/design-modes.md) |
+| look up what a previous design already paid for (query / INDEX / cite) | [design-modes.md](references/design-modes.md) §四 |
 | turn system specs into block/transistor targets, check feasibility | [spec-driven-circuit-design.md](references/spec-driven-circuit-design.md) |
 | choose a topology family and size it from gm/Id | [amp-copilot.md](references/amp-copilot.md) |
 | get initial W/L from the gm/Id lookup method | [gm-over-id.md](references/gm-over-id.md) |

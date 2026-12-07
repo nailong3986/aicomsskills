@@ -1,0 +1,42 @@
+{
+  "case_id": "fixture-pass-two-stage",
+  "date": "2026-12-07",
+  "pdk": "fixture-pdk",
+  "vdd_v": 1.8,
+  "cl_pf": 2.0,
+  "vcm_v": 0.9,
+  "topology_family": "两级米勒运放（NMOS 输入对 + PMOS 镜像负载 + NMOS 共源第二级 + Cc/Rz）",
+  "ports": ["INP", "INN", "OUT"],
+  "targets": { "gain_db": { "min": 60 }, "pm_deg": { "min": 45 } },
+  "corners": ["tt/27/1.8", "ss/-40/1.62", "ss/125/1.62", "ff/-40/1.98", "ff/125/1.98"],
+  "signoff_corners": ["tt/27/1.8", "ss/-40/1.62", "ss/125/1.62", "ff/-40/1.98",
+                      "ff/125/1.98", "sf/27/1.8", "fs/27/1.8"],
+  "reference": { "skeleton": "fixture: 用于离线测试的合成用例，不代表真实电路" },
+  "start_sizes": { "input_pair": "20u/0.5u", "second_stage": "40u/0.5u", "Cc_pf": 0.7 },
+  "final_sizes": { "input_pair": "60u/0.5u", "second_stage": "120u/0.5u", "Cc_pf": 0.7, "Rz_ohm": 1200 },
+  "mechanisms": ["headroom", "cmfb-authority"],
+  "iterations": [
+    { "step": 1, "change": "初始 gm/Id 定尺寸", "status": "FAIL", "worst": "PM 18°",
+      "note": "Cc 太小，相位裕度不足" },
+    { "step": 2, "change": "Cc 0.2p -> 0.7p，加 Rz 1.2k", "status": "SEARCH-CONVERGED",
+      "worst": "tt 62 dB / PM 61°", "note": "标称达标，七角未跑" },
+    { "step": 3, "change": "跑七角签核", "status": "PASS", "worst": "ss/125 60.4 dB / PM 47°",
+      "note": "七角全部满足" }
+  ],
+  "corners_latest": {
+    "tt/27/1.8": { "gain_db": 62.1, "pm_deg": 61.0, "vout_v": 0.90 },
+    "ss/-40/1.62": { "gain_db": 60.8, "pm_deg": 52.0, "vout_v": 0.88 },
+    "ss/125/1.62": { "gain_db": 60.4, "pm_deg": 47.0, "vout_v": 0.86 },
+    "ff/-40/1.98": { "gain_db": 63.0, "pm_deg": 58.0, "vout_v": 0.92 },
+    "ff/125/1.98": { "gain_db": 61.9, "pm_deg": 55.0, "vout_v": 0.91 },
+    "sf/27/1.8": { "gain_db": 61.5, "pm_deg": 56.0, "vout_v": 0.90 },
+    "fs/27/1.8": { "gain_db": 61.2, "pm_deg": 54.0, "vout_v": 0.89 }
+  },
+  "worst_latest": { "min_gain_db": 60.4, "min_pm_deg": 47.0, "status": "PASS" },
+  "outcome": { "status": "PASS", "reason": "fixture: 七角全过（合成数据，仅用于测试工具链）" },
+  "artifacts": [],
+  "lessons": [
+    "相位裕度不足先看 Cc 与 Rz，不要先加宽输入对",
+    "标称达标不等于可交付：必须跑完七角后再改 outcome.status"
+  ]
+}

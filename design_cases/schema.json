@@ -1,0 +1,123 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "design case",
+  "description": "一次设计会话的因果链记录。用法见 design_cases/case_record.py 与 virtuoso-cli/AGENTS.md 工作流程第 3/10 步。",
+  "type": "object",
+  "required": [
+    "case_id",
+    "pdk",
+    "topology_family",
+    "targets",
+    "corners",
+    "iterations",
+    "outcome"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "description": "必须等于文件名（去 .json）"
+    },
+    "date": { "type": "string" },
+    "pdk": { "type": "string" },
+    "vdd_v": { "type": "number" },
+    "cl_pf": { "type": "number" },
+    "vcm_v": { "type": ["number", "null"] },
+    "topology_family": { "type": "string" },
+    "ports": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "targets": {
+      "type": "object",
+      "description": "指标名 -> 判据。三种写法：{min: x} / {max: x} / 裸数值（精确目标，按 ±5% 容差判定）",
+      "additionalProperties": {
+        "oneOf": [
+          { "type": "number" },
+          {
+            "type": "object",
+            "properties": { "min": { "type": "number" }, "max": { "type": "number" } },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "corners": {
+      "type": "array",
+      "description": "搜索阶段用过的角集（可少于签核角集）",
+      "items": { "type": "string" }
+    },
+    "signoff_corners": {
+      "type": "array",
+      "description": "最终签核角集。outcome.status=PASS 时必须是 7 角全集且有对应数据",
+      "items": { "type": "string" }
+    },
+    "reference": { "type": "object" },
+    "start_sizes": { "type": "object" },
+    "final_sizes": { "type": "object" },
+    "iterations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["step", "status"],
+        "properties": {
+          "step": { "type": "integer", "minimum": 1 },
+          "change": { "type": "string" },
+          "status": {
+            "enum": ["PASS", "FAIL", "IN-PROGRESS", "SEARCH-CONVERGED"],
+            "description": "SEARCH-CONVERGED = 搜索达标但未完成 7 角签核，不等于可交付"
+          },
+          "worst": { "type": ["string", "object", "null"] },
+          "note": { "type": "string" },
+          "mechanisms": {
+            "type": "array",
+            "description": "失败机制标签，见 mechanism_vocabulary",
+            "items": { "type": "string" }
+          },
+          "psf": { "type": "string" },
+          "slew": { "type": "object" }
+        }
+      }
+    },
+    "corners_latest": {
+      "type": "object",
+      "description": "唯一权威的最新角数据：角标签 -> 指标。旧版本角数据放在 corners_v1_* 之类键下，不得与本键并存为权威",
+      "additionalProperties": { "type": ["object", "null"] }
+    },
+    "worst_latest": { "type": "object" },
+    "outcome": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["PASS", "FAIL", "IN-PROGRESS"] },
+        "reason": { "type": "string" },
+        "alternate_verdict": { "type": "string" }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "lessons": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "失败/成功机制的中文或英文表述；被 query --mechanism 全文检索"
+    },
+    "mechanisms": {
+      "type": "array",
+      "description": "本 case 涉及的机制标签（可选，优先于 lessons 关键词映射）",
+      "items": { "type": "string" }
+    }
+  },
+  "mechanism_vocabulary": [
+    "bias-starved",
+    "cm-snap",
+    "rail-pinned",
+    "headroom",
+    "polarity-flip",
+    "startup",
+    "cmfb-authority",
+    "parasitic",
+    "corner-collapse",
+    "startup-degenerate"
+  ]
+}

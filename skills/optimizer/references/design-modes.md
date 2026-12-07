@@ -51,6 +51,16 @@ optimizer）都以本文件为准；入口只写铁律，细节在这里。
 
 ## 四、来源与结果检查（P1 记录契约）
 
+**开工前先查库**（AGENTS.md 工作流程第 3 步），三条命令：
+
+```bash
+python design_cases/case_record.py query --topology <词> --pdk <pdk>   # 同类拓扑的旧账
+python design_cases/case_record.py query --mechanism headroom          # 已知失败机制
+python design_cases/case_record.py cite --case <id> --lesson <i>       # 报告可粘贴的引用行
+```
+
+`case: <id> ...` 这一行要么出现在报告里，要么写"无用例可用"——不许静默跳过。
+
 在现有用例/迭代记录上扩展，不新建一套“记忆系统”：
 
 - **任务**：`task_id`、`case_id`、`mode`、`source_design`、`resume_from`、复用许可及来源。

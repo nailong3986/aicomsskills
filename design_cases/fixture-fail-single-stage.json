@@ -1,0 +1,37 @@
+{
+  "case_id": "fixture-fail-single-stage",
+  "date": "2026-12-07",
+  "pdk": "fixture-pdk",
+  "vdd_v": 1.8,
+  "cl_pf": 2.0,
+  "vcm_v": 0.9,
+  "topology_family": "五管 OTA（NMOS 差分对 + PMOS 镜像负载 + NMOS 尾电流源）",
+  "ports": ["INP", "INN", "OUT"],
+  "targets": { "gain_db": { "min": 60 } },
+  "corners": ["tt/27/1.8", "ss/125/1.62"],
+  "signoff_corners": [],
+  "reference": { "skeleton": "fixture: 用于离线测试的合成失败用例" },
+  "start_sizes": { "input_pair": "10u/1u", "mirror": "20u/1u", "tail": "40u/1u" },
+  "final_sizes": { "mirror": "20u/2u（已回退 1u）" },
+  "mechanisms": ["corner-collapse", "headroom"],
+  "iterations": [
+    { "step": 1, "change": "初始尺寸", "status": "FAIL", "worst": "tt 44 dB", "note": "单级 gm·ro 上限" },
+    { "step": 2, "change": "镜像 L 1u -> 2u（想靠 ro 补增益）", "status": "FAIL",
+      "worst": "ss/125 增益塌到 27.8 dB、输出 0.19 V", "note": "热角塌陷，已回退" }
+  ],
+  "corners_latest": {
+    "tt/27/1.8": { "gain_db": 44.1, "vout_v": 0.85 },
+    "ss/125/1.62": { "gain_db": 27.8, "vout_v": 0.19 }
+  },
+  "worst_latest": { "min_gain_db": 27.8, "status": "FAIL" },
+  "outcome": {
+    "status": "FAIL",
+    "reason": "fixture: 单级 5T 达不到 60 dB；需 cascode 或两级",
+    "alternate_verdict": "44 dB 作为该拓扑的上限记录"
+  },
+  "artifacts": [],
+  "lessons": [
+    "单级 OTA 的增益短板在 Rout：加长镜像 L 会把工作点推出饱和，热角直接塌陷",
+    "增益不够不是调 W 能解决的，必须换结构（cascode / 两级）"
+  ]
+}
