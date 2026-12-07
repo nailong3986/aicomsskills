@@ -25,8 +25,8 @@ def parse_frontmatter(text):
 
 
 class TestEntryPoints(unittest.TestCase):
-    def test_five_groups(self):
-        self.assertEqual(groups(), ["netlist", "optimizer", "search", "spectre", "virtuoso"])
+    def test_six_groups(self):
+        self.assertEqual(groups(), ["layout", "netlist", "optimizer", "search", "spectre", "virtuoso"])
 
     def test_frontmatter(self):
         for name in groups():

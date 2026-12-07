@@ -23,15 +23,15 @@ def run(script, args, cwd):
 
 
 class TestRouter(unittest.TestCase):
-    def test_build_indexes_five_groups(self):
+    def test_build_indexes_six_groups(self):
         with tempfile.TemporaryDirectory() as tmp:
             script = sandbox(tmp)
             res = run(script, ["build"], tmp)
             self.assertEqual(res.returncode, 0, res.stderr)
-            self.assertIn("indexed 5 skills", res.stdout)
+            self.assertIn("indexed 6 skills", res.stdout)
             from _layout import index_path as idx_at
             index = open(idx_at(tmp), encoding="utf-8").read()
-            for group in ("virtuoso", "spectre", "netlist", "optimizer", "search"):
+            for group in ("virtuoso", "spectre", "netlist", "optimizer", "layout", "search"):
                 self.assertIn(group, index)
 
     def test_route_chinese_symptoms(self):
