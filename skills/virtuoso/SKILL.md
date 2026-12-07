@@ -37,6 +37,7 @@ a substitute solver. Which design a task starts from is decided by its work mode
 | You are about to… | Read |
 | --- | --- |
 | draw a schematic, build a symbol, wire a TB, size devices | [schematic-gen.md](references/schematic-gen.md) (+ [schematic-gen/](references/schematic-gen/) references) |
+| decide the layout before drawing: columns, channels, pin geometry, shorted/floating nets | [../layout/SKILL.md](../layout/SKILL.md) |
 | make a symbol look right (SVG → OA) | [analog-artist-symbol.md](references/analog-artist-symbol.md) |
 | browse libraries/cells/instances/nets | [cell-explore.md](references/cell-explore.md) |
 | import GDS / Verilog / post-P&R products | [digital-import.md](references/digital-import.md) |
