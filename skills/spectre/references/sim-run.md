@@ -298,3 +298,25 @@ Two practical options:
 Also: when the bias pins are driven by **ideal voltage sources**, VDD +/-10 % swings the operating point hard
 (measured: Vout 0.31 V at 1.62 V, 1.18 V at 1.8 V, 1.52 V at 1.98 V) because the PMOS Vsg tracks VDD while the
 NMOS side does not. Supply corners are only meaningful once the biases come from a real mirror that tracks VDD.
+## Temperature corners need an injected option, not sed
+
+Hand-written Spectre netlists usually carry no ``temp=`` token, so ``sed s/temp=27/temp=125/`` is a no-op and two
+"different" temperature corners return bit-for-bit identical numbers (the tell-tale: ss/-40 and ss/125 equal).
+Inject the option instead - append ``simOpts options temp=125`` to the netlist - and verify the two corners
+actually differ. A driver that rebuilds the netlist per corner in Python avoids both this and the shell-quoting
+problems that silently eat the option line.
+
+Measured after the fix, bootstrap switch, Ron at 0.2 / 0.5 / 1.5 V input:
+
+| corner | bootstrap Ron (ohm) | plain NMOS Ron at 1.5 V |
+|---|---|---|
+| tt/27 | 16 / 23 / 24 | 32.6 k |
+| tt/-40 | 16 / 13 / 14 | 36.4 k |
+| tt/125 | 22 / 25 / 35 | 27.6 k |
+| ss/-40 | 18 / 16 / 23 | 43.5 k |
+| ss/125 | 27 / 31 / 34 | 35.0 k |
+| ff/-40 | 14 / 12 / 12 | 28.4 k |
+| ff/125 | 19 / 20 / 28 | 19.5 k |
+
+The bootstrap holds <= 35 ohm across all seven corners (2x temperature spread); the plain switch varies 19.5-43.5
+kOhm and fails at every corner.
