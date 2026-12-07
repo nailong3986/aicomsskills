@@ -570,3 +570,17 @@ op-amp itself was never checked on its own. Two concrete traps found once that w
 So an SC virtual-ground node swinging to ~0.16 V does suggest a PMOS pair, but at Vcm = 0.9 V in 1.8 V that topology
 is infeasible. The lookup table gives the alternative directly: gm/Id >= 13 (Vov <= 0.15) for the input pair and
 Vov <= 0.2 for the tail, then W follows from Id/W.
+## Validating a fully-differential op-amp: neither an open-loop nor a single-ended buffer test works
+
+- Open loop rails, so DC/AC say nothing.
+- A single-ended unity-gain buffer is equally invalid: taking outp as the output and feeding it to INN leaves the
+  loop only half closed. Derivation: INP -> Id(M1) up -> o1p down -> M6 off -> outp up (so outp is *non-inverting*
+  w.r.t. INP); feeding outp to INN instead drives Id(M2) and moves **outn**, not outp. Measured: outp 0.163 V,
+  outn 1.80 V, first stage railed, "gain" -181 dB.
+
+The usable measurement is **differential feedback**: outp tied to INN and outn tied to INP (unity gain), with the
+test signal injected differentially through two equal resistors into those same nodes. Only then does the loop close
+around the differential pair and you can read both the DC operating point and the differential gain.
+
+For a switched-capacitor amplifier the SC network itself supplies that differential feedback; a differential gain of
+only 0.12-0.18 there means the op-amp's differential gain is short, not that the loop is mis-wired.
