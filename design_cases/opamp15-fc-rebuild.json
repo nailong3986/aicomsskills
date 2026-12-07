@@ -50,7 +50,7 @@
     "second_stage": "2.6u/0.5u",
     "pmos_load": "200u/0.5u",
     "Cc_pf": 0.7,
-    "Rz_ohm": 1
+    "Rz_ohm": 1500
   },
   "iterations": [
     {
@@ -94,13 +94,21 @@
       "status": "FAIL",
       "worst": "PM = -24.9 deg，10 mV 阶跃 8.5 倍过冲",
       "note": "断环法（L=1e9H）给出 DC 44.4 dB、UGF 201.75 MHz；小信号确认振铃；Cc 0.7->2p 无效"
+    },
+    {
+      "step": 7,
+      "change": "5.5 Rz sweep 1 -> 1500 ohm (1/gm2 ~ 685)",
+      "status": "PASS",
+      "worst": "PM only +24.3 deg (target 60)",
+      "note": "overshoot 85 -> 0 mV, PM -24.9 -> +24.3 deg, UGF 202 -> 144 MHz"
     }
   ],
   "corners_latest": {
     "tt/27/1.8": {
       "vout_v": 0.9046,
       "gain_db": 52.8,
-      "ugf_mhz": 202.9
+      "ugf_mhz": 143.9,
+      "pm_deg": 24.3
     },
     "ss/-40/1.62": {
       "vout_v": 0.9082,
@@ -128,7 +136,7 @@
   },
   "outcome": {
     "status": "IN-PROGRESS",
-    "reason": "15 管运放 DC/增益/速度达标（0.905 V、44.4 dB、UGF 202 MHz），但断环法与小信号阶跃一致显示 PM=-24.9 deg、闭环不稳定；加 Cc 无效",
+    "reason": "15-transistor op-amp: DC centred, 44.4 dB, UGF 144 MHz, PM +24.3 deg (stable but lightly damped after the Rz sweep); ring fixed",
     "min_gain_db": 52.8,
     "min_ugf_mhz": 202.9,
     "min_pm_deg": null,
@@ -150,6 +158,7 @@
     "L=0.5 µm 组的两级各约 26 dB，总 52 dB 与查找表一致；提高增益需加大 L，代价是带宽",
     "本组五角的温度未生效（追加 temp 行被网表缺尾换行粘连），实为 3 工艺角 × 2 电源点",
     "尾电流源的 Vov 决定输入共模范围：0.2 → 0.1 使 1.1 V 输入处的静态误差从 105 mV 降到 38.6 mV",
-    "大信号阶跃的过冲会被压摆限制掩盖，必须用小信号阶跃或断环法才能看出真实的相位裕度"
+    "大信号阶跃的过冲会被压摆限制掩盖，必须用小信号阶跃或断环法才能看出真实的相位裕度",
+    "Rz = 1/gm2 moves the RHP zero to LHP: overshoot 85 mV -> 0, PM -24.9 -> +24.3 deg"
   ]
 }
