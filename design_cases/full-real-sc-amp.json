@@ -1,0 +1,152 @@
+{
+  "case_id": "full-real-sc-amp",
+  "date": "2026-12-06",
+  "pdk": "tsmc18rf",
+  "vdd_v": 1.8,
+  "cl_pf": 2.0,
+  "vcm_v": 0.9,
+  "topology_family": "全真实器件翻转式 SC 采样保持：真实 CMOS 传输门 + 晶体管级全差分两级运放 + 第一级 CMFB + 输出 SC-CMFB",
+  "ports": [
+    "INP",
+    "INN",
+    "OUTP",
+    "OUTN"
+  ],
+  "targets": {
+    "gain": 2.0,
+    "vcm_error_mv": 50.0
+  },
+  "corners": [
+    "tt/27/1.8",
+    "ss/-40/1.62",
+    "ss/125/1.62",
+    "ff/-40/1.98",
+    "ff/125/1.98"
+  ],
+  "reference": {
+    "skeleton": "书 6.1 模式③（全真实器件）",
+    "metrics": {
+      "gain": 2.0
+    },
+    "seeds": [
+      "PMOS 输入对 344u/0.5u",
+      "PMOS 尾 147u/0.5u",
+      "PMOS 第二级 544u/0.5u"
+    ]
+  },
+  "start_sizes": {
+    "input_pair": "46u NMOS",
+    "second_stage": "10u NMOS",
+    "Cc_pf": 0.7
+  },
+  "final_sizes": {
+    "input_pair": "344u PMOS",
+    "tail": "147u PMOS",
+    "loads": "86u NMOS",
+    "second_stage": "544u PMOS",
+    "second_load": "150u NMOS",
+    "Cc_pf": 0.7
+  },
+  "iterations": [
+    {
+      "step": 1,
+      "change": "行为级运放 + SC 网络",
+      "status": "PASS",
+      "worst": "无",
+      "note": "增益 1.88（模式②）"
+    },
+    {
+      "step": 2,
+      "change": "换晶体管级运放",
+      "status": "FAIL",
+      "worst": "差模 0",
+      "note": "输入对关断（ap 被拉到 −0.4 V）"
+    },
+    {
+      "step": 3,
+      "change": "PMOS 输入对（修输入共模）",
+      "status": "PASS",
+      "worst": "尾部无余量",
+      "note": "ap 0.900/0.970，但 PMOS 对在 Vcm=0.9 时 headroom 不足"
+    },
+    {
+      "step": 4,
+      "change": "逐管 dump 定尺寸",
+      "status": "PASS",
+      "worst": "无",
+      "note": "九管全饱和（需要第一级 CMFB）"
+    },
+    {
+      "step": 5,
+      "change": "误差放大器补直流偏置",
+      "status": "PASS",
+      "worst": "无",
+      "note": "环路首次闭合，ap(φ2) 0.618→1.128"
+    },
+    {
+      "step": 6,
+      "change": "PMOS 输入对 + PMOS 第二级",
+      "status": "PASS",
+      "worst": "差模 0.56",
+      "note": "CM −1 mV（规格级），但差模仅 0.56"
+    },
+    {
+      "step": 7,
+      "change": "判别 o1 差模波形",
+      "status": "FAIL",
+      "worst": "ap−an 峰峰 0.36 V",
+      "note": "三环路互相破坏 → 信号环虚地失控"
+    }
+  ],
+  "corners_latest": {
+    "tt/27/1.8": {
+      "cm_err_mv": -4,
+      "gain": 0.56
+    },
+    "ss/-40/1.62": {
+      "cm_err_mv": -77,
+      "gain": 0.51
+    },
+    "ss/125/1.62": {
+      "cm_err_mv": -77,
+      "gain": 0.51
+    },
+    "ff/-40/1.98": {
+      "cm_err_mv": 73,
+      "gain": 0.56
+    },
+    "ff/125/1.98": {
+      "cm_err_mv": 73,
+      "gain": 0.56
+    }
+  },
+  "comparison": {
+    "vs_mode2": "输出共模 −1 mV（优于模式② 的 0.854–0.887 范围）；差模 0.56 vs 1.88"
+  },
+  "outcome": {
+    "status": "IN-PROGRESS",
+    "reason": "输出共模已达规格（−1 mV）；差模 0.56 —— 三条环路（第一级 CMFB / 输出 SC-CMFB / SC 信号环）各自可用但合成后互相破坏，需按 5.5 做多环路带宽分配",
+    "min_gain_db": null,
+    "min_ugf_mhz": null,
+    "min_pm_deg": null,
+    "max_power_uw": 1200,
+    "vout_range_v": [
+      0.0,
+      1.8
+    ],
+    "alternate_verdict": "以 输出共模 -1 mV + 九管全饱和 + SC 网络 2.04 均已验证 作为阶段交付"
+  },
+  "artifacts": [
+    "book_circuits/s61_three_modes/result.md",
+    "book_circuits/s61_three_modes/mode3_v4.scs",
+    "book_circuits/s61_three_modes/ab_behav.scs"
+  ],
+  "lessons": [
+    "SC 虚地节点必须按环路实际产生的共模选输入对极性（NMOS 需 ≥0.87 V，SC 节点只有 0.6–0.9）",
+    "输入对与第二级极性必须配对（PMOS 输入对 → PMOS 共源第二级）",
+    "电流配平不是判据，逐管全饱和才是",
+    "CMFB 误差放大器必须有直流偏置项，纯差值形式在平衡点为 0 V",
+    "多环路系统要先分配带宽再合成",
+    "本组五角的温度未生效（网表缺 temp 选项，ss/-40 与 ss/125 完全一致），实际是 3 个工艺角 × 2 个电源点"
+  ]
+}
