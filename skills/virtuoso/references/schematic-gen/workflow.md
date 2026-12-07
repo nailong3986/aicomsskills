@@ -34,6 +34,23 @@ Fix that reached 7/7 PASS: **add an output bleed current sink** (M10 PMOS mirror
 ≈3.75 µA from vout, M3/M4 widened to 1 µm). Lower load current raises gm1/gm3 *and* pulls the output DC down —
 both failure mechanisms at once. Result: gain 9.86–11.62 dB, UGF 1.19–1.81 MHz, PM 105–109°, 56–70 µW.
 
+## 12b. Working on a hand-built schematic (`size-only`)
+
+When the user points at an existing library/cell/view and asks for sizing, do **not** regenerate the circuit:
+
+1. Read the cellview: devices, masters, ports, connectivity, existing TB. Record a topology snapshot and the
+   initial parameters.
+2. Agree an explicit **parameter whitelist** with bounds (W/L, m, nf), and state separately whether bias,
+   compensation, supply or load are in scope — they are not automatically "sizing".
+3. Run a fresh baseline simulation of the untouched cell **first**; every later number is compared to it.
+4. Iterate inside the whitelist only. After each edit verify the connection list, instance masters and ports are
+   unchanged; a topology change is a separate, authorized step.
+5. Keep the closed loop (`edit → check → save → netlist --recreate → simul → measure`) and the case record.
+6. If the target cannot be met inside the whitelist, report the bottleneck and propose the topology change instead
+   of silently crossing the boundary.
+
+Full mode matrix and reuse rules: [design-modes.md](../../../optimizer/references/design-modes.md).
+
 ## 13. Design case record — the unit of learning is a case, not a picture
 
 A finished schematic is **not** transferable knowledge. What transfers is a **case**: reproducible specs, a

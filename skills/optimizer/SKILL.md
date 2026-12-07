@@ -25,10 +25,18 @@ mirror load `Av = gm1(ro2∥ro4)`, `UGF = gm1/(2πCL)`. If the knob cannot move 
 `iterations[]` with metric before/after, outcome, lessons. Failing iterations stay in. Never relax `targets` to
 make it pass — record `alternate_verdict` instead.
 
+**R0 — Know which mode you are in before the first simulation.** `fresh-design` starts from this task's specs only
+and must not auto-load an old cell, old sizes or old history; `size-only` edits a user-named library/cell/view
+inside an explicit parameter whitelist and must not touch topology, wiring or symbol pins; `resume` continues the
+same task only after identity/version checks. Simulate on the task's VM with its real Spectre — the search loop
+converging is not a signoff, and only the full 7-corner set on the final version may be reported as passing. Read
+[design-modes.md](references/design-modes.md) for the reuse matrix and the record contract.
+
 ## Task → reference
 
 | You are about to… | Read |
 | --- | --- |
+| decide which mode a task is in, what it may reuse, and what must be recorded | [design-modes.md](references/design-modes.md) |
 | turn system specs into block/transistor targets, check feasibility | [spec-driven-circuit-design.md](references/spec-driven-circuit-design.md) |
 | choose a topology family and size it from gm/Id | [amp-copilot.md](references/amp-copilot.md) |
 | get initial W/L from the gm/Id lookup method | [gm-over-id.md](references/gm-over-id.md) |

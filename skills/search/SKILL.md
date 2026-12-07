@@ -14,11 +14,11 @@ seconds; the cost of not looking was, in this repository, an afternoon spent fig
 solved.
 
 ```bash
-python tools/skill_router.py route "截图截到错窗口 模态框挡住"
+python scripts/skill_router.py route "截图截到错窗口 模态框挡住"
 #   [38] virtuoso   skills/virtuoso/references/virtuoso-gui-debug.md
 ```
 
-Or read `tools/SKILLS_INDEX.md` directly. Chinese symptom words live in `tools/.skill-aliases.json`.
+Or read `SKILLS_INDEX.md` directly. Chinese symptom words live in `.skill-aliases.json` (both at the package root).
 
 ## Symptom → group
 
@@ -42,5 +42,5 @@ Or read `tools/SKILLS_INDEX.md` directly. Chinese symptom words live in `tools/.
 | audit one SKILL.md against the spec (length, frontmatter, structure) | [skill-review.md](references/skill-review.md) |
 | evolve skills from session history (failure/correction/gap signals) | [history-evolve.md](references/history-evolve.md) |
 
-After any skill change: `python tools/skill_router.py build`. After any "should have looked it up" incident:
+After any skill change: `python scripts/skill_router.py build`. After any "should have looked it up" incident:
 append one line to `memory/miss-log.jsonl` — the index prints the recurring categories on the next build.

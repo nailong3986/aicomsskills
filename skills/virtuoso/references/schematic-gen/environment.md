@@ -6,6 +6,11 @@ Part of the `schematic-gen` skill. Load it only when the task needs it; `SKILL.m
 
 Three processes must be alive before a single command works. If one is missing you get `connection_failed` or a license error — do not debug the circuit, fix the environment.
 
+> **Paths below are examples from one installation, not defaults.** `/home/EDA_TOOLS/...`, `~/opamp_work`, the
+> PDK location, the VM address and the session id all come from the receiver's own environment config. Resolve
+> them at task start (print the target host you resolved) and never hardcode the sender's IP, user, session id,
+> bridge port or PDK path.
+
 1. **License daemon (port 5288)** — `ss -ltn | grep 5288` must listen. Missing → `*ERROR* (DB-320001) Unable to obtain the 'Cadence(R) Design Framework II' license`. Env: `LM_LICENSE_FILE=5288@127.0.0.1`. Start the Cadence lmgrd/cdslmd as root first.
 2. **Virtuoso session (GUI on :0)**
    ```bash
@@ -17,9 +22,10 @@ Three processes must be alive before a single command works. If one is missing y
    - `virtuoso` is not on a non-interactive PATH; the wrapper is `IC617/bin/virtuoso`.
    - Calling `IC617/tools/dfII/bin/64bit/virtuoso` directly dies with `libadeStateXML_sh.so: cannot open` — that is the missing `LD_LIBRARY_PATH` above.
    - cwd must be a directory whose `cds.lib` defines the design libs.
-3. **vcli bridge daemon (port 37145)** — `vcli session list` must show `count >= 1`.
+3. **vcli bridge daemon (port OS-assigned)** — `vcli session list` must show `count >= 1`.
    - `~/.cdsinit` autoloads the bridge: `load("~/.local/share/virtuoso-cli/ramic_bridge.il")`.
-   - Daemon binary: `~/.local/bin/virtuoso-daemon <host> <port>`.
+   - Daemon binary: `~/.local/bin/virtuoso-daemon <host> <port>`; the port is assigned by the OS, so read the
+     session id (`localhost-<user>-<port>`) instead of assuming a number.
    - `connection_failed … Connection refused` = Virtuoso or daemon absent. Restart in order: license → virtuoso → daemon.
 
 **After a reboot or console logout — four checks that each cost a debugging session**

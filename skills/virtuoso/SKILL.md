@@ -20,6 +20,12 @@ exploration, never a deliverable.
 **R3 — Order after any edit.** `schematic check` → `(0 0)` → `save` → `netlist --recreate`, then `grep` the
 regenerated netlist to confirm your device is really there.
 
+**R0 — The real solver runs on this task's VM.** Every number must come from Cadence Spectre executing in the VM
+this task names. Python may orchestrate it, compute seeds, parse PSF and plot — it is never the measurement, and an
+old PSF is never the current result. If the VM or license is unreachable, record the blocker and stop; do not swap in
+a substitute solver. Which design a task starts from is decided by its work mode —
+`fresh-design` / `size-only` / `resume` — see [design-modes.md](../optimizer/references/design-modes.md).
+
 ## Choose the smallest interface
 
 - one-off SKILL: `skill-exec` (raw `client.execute_skill` / `load_il` is a supported escape hatch);

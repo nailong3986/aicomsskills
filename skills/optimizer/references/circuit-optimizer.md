@@ -206,7 +206,9 @@ This is where Codex acts as the Bayesian optimizer. Follow this protocol:
 
 ```
 IF all specs met AND cost < 0.05:
-  → CONVERGE. Report final sizing.
+  → SEARCH CONVERGED (nominal / screening corners only).
+    This does NOT end delivery: run the full 7-corner signoff on the final version.
+    Only that table, on that version, may be reported as PASS.
 
 IF no improvement for 5 consecutive iterations:
   IF current phase < 3:
@@ -270,15 +272,18 @@ History: process_data/smic13mmrf/opt_history/miller_ota_tb_20260405.json
 
 ## Resume Support
 
-To resume a previous optimization:
+Resume is a **mode**, not a convenience. It is allowed only when the user explicitly asks to continue a named task:
 
 ```bash
-# List available histories
+# List candidate histories — listing them is not permission to use them
 ls process_data/*/opt_history/*.json
-
-# Codex reads the file, picks up at meta.iteration + 1
-# Continues in the current phase with accumulated history
 ```
+
+Before continuing, verify identity and versions against the recorded task: `task_id`, targets, PDK/model set,
+schematic fingerprint (structure excluding the whitelisted parameters) and analysis configuration. Any mismatch →
+do not accumulate; report which metrics must be re-simulated. Never resume from "the newest file" or "the best
+previous result" by file-name similarity, and never let an old PSF stand in for the current run. See
+[design-modes.md](design-modes.md) for the full matrix.
 
 ## Bandgap IP Support
 

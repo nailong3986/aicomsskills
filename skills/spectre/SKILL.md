@@ -21,6 +21,10 @@ Two independent paths, pick the cheaper one:
    `tran.tran`.
 4. **A converged run is not a correct run.** Check the DC operating point (output mid-range, devices saturated)
    and the polarity gate (`phase ≈ 0°`) before believing gain or PM.
+5. **Run on the task's VM, from the task's run.** Metrics come from Spectre executing in the VM the task names;
+   Python orchestrates, parses and plots, it does not measure. Attribute every number to a `run_id` produced by the
+   current candidate — a leftover PSF, or a run whose netlist predates the last edit, is history, not evidence.
+   VM or license down → record the blocker, never substitute an approximate solver.
 
 ## Task → reference
 
