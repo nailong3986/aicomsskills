@@ -387,3 +387,21 @@ VDD +/-10 % went from 1.22 V to 0.80 V, tt gain unchanged at 82.8 dB) but it doe
 
 A bias that is flat over both PVT axes needs a **ratio-based (beta-multiplier) or PTAT reference** so that the
 Vsg drift cancels; a fixed-current diode only sets the bias at one temperature.
+## A beta-multiplier reference has a zero-current solution - it needs a real startup path
+
+Building a ratio-based (beta-multiplier) reference to replace a fixed current source looks like four devices plus a
+resistor, but DC analysis happily converges on the **degenerate zero-current state**: every mirror carries 0 A and
+all node voltages settle without violating a single equation. Two symptoms:
+
+1. The bias chain reports a few hundred uA of leakage and the amplifier output sits at 0 V while spectre logs
+   ``0 errors``;
+2. Adding a weak 1 Mohm starter from VDD to the mirror node (about 1.8 uA) does **not** necessarily push the loop
+   out of that state - the mirror current has to exceed the starter current for the loop to latch on.
+
+Correct approach, in this order:
+
+- verify the reference **standalone but with a proper load** - a resistor (say 10 kohm to VDD) or a diode, NOT a
+  0 V ideal source. A 0 V source clamps the output transistor's Vds to zero so the mirror cannot deliver any
+  current at all (measured: ``VS:p = 0`` while the internal nodes looked perfectly healthy at 0.88/0.27/0.14 V);
+- only then wire it into the bias chain, and add a **startup transistor** (gate at VDD, drain at the mirror output)
+  rather than a resistor, so the injected current shuts off once the loop is running.
