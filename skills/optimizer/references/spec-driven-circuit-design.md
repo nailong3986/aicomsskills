@@ -584,3 +584,23 @@ around the differential pair and you can read both the DC operating point and th
 
 For a switched-capacitor amplifier the SC network itself supplies that differential feedback; a differential gain of
 only 0.12-0.18 there means the op-amp's differential gain is short, not that the loop is mis-wired.
+## Dump per-device ids/vgs/vds; a "currents match but the node sits at a rail" is an undefined CM
+
+Two sizing attempts on a two-stage op-amp were both read the wrong way by hand calculations (Vov + body effect in
+short-channel devices). The per-device dump settled it in one run:
+
+``save X1.M1:ids X1.M1:vgs X1.M1:vds ...`` for every device, then read the operating region per transistor.
+
+| attempt | input pair | mirror load | second stage |
+|---|---|---|---|
+| loads 57u, VBP 1.095 | 0.251 mA, vds **0.026** (triode) | 0.251 mA, saturated | **7.3 nA, off** |
+| loads 550u, VBP 1.20 | 0.279 mA, vds **1.55** (saturated) | 0.279 mA, vds **-0.03** (triode) | 1.05 mA, vds 0.386 (triode) |
+
+In both cases the *currents were perfectly matched* (0.251 = 0.251, 0.279 = 0.279) yet the stage was broken. Reason:
+when a current-source load and the differential pair carry exactly equal currents, **the output node voltage is
+free** - it drifts until one device hits the triode edge, which is exactly what the dumps show (o1 = 0.18 V then
+1.77 V).
+
+So "currents match" is not the criterion; the criterion is that every device is in saturation at a *defined* node
+voltage. A differential stage needs common-mode feedback on **its own output as well** - not just on the amplifier
+output. Realise the first-stage CMFB before touching the second stage's sizes.
