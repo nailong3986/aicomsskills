@@ -733,3 +733,24 @@ against the design values before blaming the loop.
 
 The same physics explains the 15-transistor op-amp's strong common-mode dependence of its offset (4.6 mV at 0.9 V vs
 105 mV at 1.1 V): the first-stage gain swings with the operating point of an opposing-current node.
+## In a multi-stage chain, bias set points are interdependent - solve them backwards, not stage by stage
+
+Softening the first-stage node worked in isolation (parallel 7.5 kOhm resistors turned the 1.6 V snap into a
+continuous 0.96 -> 0.32 -> 0.04 V curve), yet the same fix failed inside the full amplifier: with the load gate
+fixed at the value that gave o1 = 1.1 V alone, the SC summing node collapsed to 0.18 V and the output followed it
+down to 0.43 V.
+
+The reason is that the set points form a chain:
+
+    SC virtual ground (ap) -> PMOS-pair Vsg -> first-stage output (o1) -> second-stage Vsg -> output (outp)
+
+and the output common-mode loop feeds back into the second stage's load. Moving any one set point moves the others,
+so per-parameter tuning cannot converge - which is exactly why ten-plus rounds of "change one thing and re-run"
+kept failing.
+
+Correct procedure: fix the **last** node first (outp = 0.9 V), back out the second-stage gate level, then back out the
+first-stage level and check it against the headroom the SC node allows:
+
+    outp = 0.9  ->  o1 = outp + Vov(second stage)      ->  ap range from o1 <= ap + Vsg(pair) - Vov(pair)
+
+Only then write all three biases into the netlist in one edit. Forward guess-and-check is not a substitute.
