@@ -61,17 +61,23 @@
     {
       "step": 1,
       "change": "首次建图并跑 DC",
-      "note": "out = 0.945 V，器件全部饱和；无需改尺寸"
+      "note": "out = 0.945 V，器件全部饱和；无需改尺寸",
+      "status": "PASS",
+      "worst": "见 note"
     },
     {
       "step": 2,
       "change": "AC 扫描 CL = 20 pF",
-      "note": "A0 = 46.19 dB、GBW = 1.302 MHz、PM = 89.7°"
+      "note": "A0 = 46.19 dB、GBW = 1.302 MHz、PM = 89.7°",
+      "status": "PASS",
+      "worst": "见 note"
     },
     {
       "step": 3,
       "change": "7 corner 签核",
-      "note": "全部达标；最差角 ss/125：43.43 dB / 1.046 MHz"
+      "note": "全部达标；最差角 ss/125：43.43 dB / 1.046 MHz",
+      "status": "PASS",
+      "worst": "见 note"
     }
   ],
   "corners_latest": {
@@ -129,8 +135,8 @@
     "vs_target": "增益 2.3 倍裕量、GBW 1.3 倍裕量、PM 89.7°（单极点）"
   },
   "outcome": {
-    "status": "pass",
-    "reason": "7/7 corner 全部达标",
+    "status": "PASS",
+    "reason": "7/7 corner 全部达标（增益 43.4–46.2 dB、GBW 1.05–1.60 MHz、PM ≈ 90°）",
     "min_gain_db": 43.43,
     "min_ugf_mhz": 1.046,
     "min_pm_deg": 89.6,

@@ -71,37 +71,51 @@
     {
       "step": 1,
       "change": "简单两级（无共源共栅）",
-      "note": "增益上限 ~55 dB —— 单级差分对 36 dB + 共源 20 dB"
+      "note": "增益上限 ~55 dB —— 单级差分对 36 dB + 共源 20 dB",
+      "status": "FAIL",
+      "worst": "见 note"
     },
     {
       "step": 2,
       "change": "第二级加共源共栅 M8/M9",
-      "note": "偏置接到 bulk 上（栅/体同线），VBP 完全无效：扫 0.84→1.14 V 输出只动 1 mV"
+      "note": "偏置接到 bulk 上（栅/体同线），VBP 完全无效：扫 0.84→1.14 V 输出只动 1 mV",
+      "status": "FAIL",
+      "worst": "见 note"
     },
     {
       "step": 3,
       "change": "修栅极走线（从左侧引出）",
-      "note": "偏置恢复作用；m6 仍被电流匹配钉在 0.17 V"
+      "note": "偏置恢复作用；m6 仍被电流匹配钉在 0.17 V",
+      "status": "IN-PROGRESS",
+      "worst": "见 note"
     },
     {
       "step": 4,
       "change": "按电流匹配方程重定尺寸（M6 32u、M8/M7/M9 180u）",
-      "note": "m6 抬到 0.458 V，工作点进饱和区"
+      "note": "m6 抬到 0.458 V，工作点进饱和区",
+      "status": "PASS",
+      "worst": "见 note"
     },
     {
       "step": 5,
       "change": "IREF 10→40 µA + 镜负载 200u/2u",
-      "note": "tt 增益跳到 83.69 dB（超过 78 dB 目标）"
+      "note": "tt 增益跳到 83.69 dB（超过 78 dB 目标）",
+      "status": "PASS",
+      "worst": "见 note"
     },
     {
       "step": 6,
       "change": "Cc/Rz 20 点扫描",
-      "note": "增益恒定 59.67 dB（另一配置）；Cc 对 GBW 影响仅 22%，证实主极点不在密勒环"
+      "note": "增益恒定 59.67 dB（另一配置）；Cc 对 GBW 影响仅 22%，证实主极点不在密勒环",
+      "status": "PASS",
+      "worst": "见 note"
     },
     {
       "step": 7,
       "change": "7 corner",
-      "note": "tt 83.22 dB 达标，其余角因理想偏置对 VDD 不鲁棒而漂移"
+      "note": "tt 83.22 dB 达标，其余角因理想偏置对 VDD 不鲁棒而漂移",
+      "status": "FAIL",
+      "worst": "见 note"
     }
   ],
   "corners_latest": {
@@ -159,8 +173,8 @@
     "vs_target": "增益 83.2 dB（tt）达成；GBW 110 MHz 仅为目标的 22%；PM 全部 ≥129°"
   },
   "outcome": {
-    "status": "partial",
-    "reason": "增益达标、GBW 差 4.5 倍；电源角工作点贴轨（理想固定偏置所致）",
+    "status": "IN-PROGRESS",
+    "reason": "增益 tt 83.2 dB 达标；GBW 110 MHz 仅为目标 22%；电源角工作点贴轨（理想固定偏置）",
     "min_gain_db": 35.52,
     "min_ugf_mhz": 59.91,
     "min_pm_deg": 128.9,

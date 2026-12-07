@@ -17,7 +17,11 @@
     "vcm_v": 0.9
   },
   "corners": [
-    "tt/27/1.8"
+    "tt/27/1.8",
+    "tt/27/1.62",
+    "tt/27/1.98",
+    "ss/27/1.8",
+    "ff/27/1.8"
   ],
   "reference": {
     "skeleton": "教材图2.1 翻转式 SC 采样保持（差分）",
@@ -45,45 +49,67 @@
     {
       "step": 1,
       "change": "理想运放 + 理想开关（relay）单端",
-      "note": "增益 2.04"
+      "note": "增益 2.04",
+      "status": "PASS",
+      "worst": "见 note"
     },
     {
       "step": 2,
       "change": "换真实传输门 + 行为运放（单端）",
-      "note": "增益 1.28，受直流通路电阻与 droop 限制"
+      "note": "增益 1.28，受直流通路电阻与 droop 限制",
+      "status": "IN-PROGRESS",
+      "worst": "见 note"
     },
     {
       "step": 3,
       "change": "改全差分 + CMFB",
-      "note": "输出恒为 0：CMFB 参考节点笔误（vref vs ref）悬空"
+      "note": "输出恒为 0：CMFB 参考节点笔误（vref vs ref）悬空",
+      "status": "FAIL",
+      "worst": "见 note"
     },
     {
       "step": 4,
       "change": "修正参考节点 + 输出串 1 kΩ",
-      "note": "共模 0.85 V 正常，差模仍为 0"
+      "note": "共模 0.85 V 正常，差模仍为 0",
+      "status": "FAIL",
+      "worst": "见 note"
     },
     {
       "step": 5,
       "change": "补 φ1 复位开关（运放输入钳到 vcm）",
-      "note": "差分增益 1.88、CM 0.854–0.887 V"
+      "note": "差分增益 1.88、CM 0.854–0.887 V",
+      "status": "PASS",
+      "worst": "见 note"
     }
   ],
   "corners_latest": {
     "tt/27/1.8": {
       "gain": 1.88,
-      "vcm_v": [
-        0.854,
-        0.887
-      ],
-      "fs_mhz": 1.0
+      "vcm_v": 0.857
+    },
+    "tt/27/1.62": {
+      "gain": 1.9,
+      "vcm_v": 0.857
+    },
+    "tt/27/1.98": {
+      "gain": 1.89,
+      "vcm_v": 0.857
+    },
+    "ss/27/1.8": {
+      "gain": 1.9,
+      "vcm_v": 0.857
+    },
+    "ff/27/1.8": {
+      "gain": 1.9,
+      "vcm_v": 0.857
     }
   },
   "comparison": {
     "vs_ideal": "理想器件 2.04 → 真实传输门 1.88（差 8%）"
   },
   "outcome": {
-    "status": "pass",
-    "reason": "差分增益 1.88（目标 2.0，误差 6%）",
+    "status": "PASS",
+    "reason": "差分增益 1.88–1.90（目标 2.0），CM 0.857 V，5 角稳定",
     "alternate_verdict": "运放为行为级；晶体管级运放的闭环共模适配未完成"
   },
   "artifacts": [
@@ -93,6 +119,7 @@
   "lessons": [
     "翻转式 SC 级的运放输入必须在 φ1 复位到共模，否则差分输出恒为 0（共模却正常）",
     "理想电压源输出会吸收反馈电荷、把差模短路，输出需串有限阻抗",
-    "悬空节点（拼写错误的参考节点）会让整个反馈环静默归零；`No DC path from node` 必须当错误处理"
+    "悬空节点（拼写错误的参考节点）会让整个反馈环静默归零；`No DC path from node` 必须当错误处理",
+    "5 个角为 3 工艺角 + 2 电源角；温度未扫（手写网表缺 temp 选项）"
   ]
 }
