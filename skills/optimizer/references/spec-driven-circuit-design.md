@@ -553,3 +553,20 @@ So when an SC loop "has no differential gain" while its output common mode is fi
 against the input pair's common-mode range before touching compensation. A 10 Mohm DC path to Vcm does not help -
 it sets the average but not the instantaneous swing - and widening the reset switch from 10u to 40u moved the reset
 value only 0.05 V.
+## Verify the op-amp alone, in a closed loop, before wiring it into an SC network
+
+Three rounds of chasing a "no differential gain" symptom inside the switched-capacitor loop were wasted because the
+op-amp itself was never checked on its own. Two concrete traps found once that was done:
+
+1. **An open-loop op-amp rails, so an open-loop DC+AC test tells you nothing.** Measure it as a unity-gain buffer
+   (INN tied to the output); then the DC point and the AC gain are both meaningful.
+2. **Headroom, computed before layout.** With Vcm = 0.9 V and a 1.8 V supply:
+   - NMOS input pair: tail headroom = Vcm - (Vth + Vov_pair). At Vov = 0.19 V that is only 0.1 V, the tail device
+     falls into triode and the pair is starved (measured tail node 0.10 V, Idd 0.5 mA). Widening the pair to push
+     Vov to 0.14 V buys 0.26 V and the tail saturates;
+   - PMOS input pair: the pair's source needs Vcm + Vsg = 0.9 + 0.9 = 1.8 V - the entire supply - so there is *no*
+     room for a tail source at all (measured tail node 1.66 V, Vsd 0.14 V, first stage collapsed).
+
+So an SC virtual-ground node swinging to ~0.16 V does suggest a PMOS pair, but at Vcm = 0.9 V in 1.8 V that topology
+is infeasible. The lookup table gives the alternative directly: gm/Id >= 13 (Vov <= 0.15) for the input pair and
+Vov <= 0.2 for the tail, then W follows from Id/W.
