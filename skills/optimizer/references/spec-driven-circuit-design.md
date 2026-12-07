@@ -623,3 +623,18 @@ first-stage CMFB gain matters: with A1 = 30 the same circuit diverged (nodes ran
 
 So the build order is: bias every stage first (per-device dump), give **each** differential node its own common-mode
 loop, and only then close the switched-capacitor signal loop.
+## An error amplifier wired as A*(cm - ref) has no operating point - add the DC offset in series
+
+Both common-mode loops in the fully-differential build were written as ``E (vbp 0 cmo1 ref1) vcvs gain=A``, i.e.
+vbp = A*(cmo1 - ref1). That form has **zero output exactly where the loop should balance** (cmo1 = ref1), and 0 V on
+the PMOS load gate means maximum current, so the loop can never find a consistent solution: the control node ran to
+1.457 V, the buffer multiplied that to 3.6 V, the second-stage PMOS shut off and the outputs pinned at 0 V.
+
+Fix: keep the error amp as a pure difference but put the nominal value back with a series source:
+
+    E1  (vbpx 0 cmo1 ref1) vcvs gain=A
+    VS1 (vbp vbpx)         vsource dc=1.095      ; equilibrium vbp = 1.095
+
+With that, the SC loop closed for the first time: the virtual ground held 1.128 V in the amplifying phase and the
+differential gain rose from 0.00 to 0.09 (peaks 0.41). Lengthening the amplifying phase from 400 ns to 2 us did not
+improve it (0.09 -> 0.11), so the remaining attenuation is in the SC charge transfer, not the op-amp's speed.
