@@ -1,0 +1,186 @@
+{
+  "case_id": "two-stage-cascode-cmfb",
+  "date": "2026-12-06",
+  "pdk": "tsmc18rf",
+  "vdd_v": 1.8,
+  "cl_pf": 3.0,
+  "vcm_v": 0.9,
+  "topology_family": "NMOS 差分对 + PMOS 镜像负载 + NMOS 共源第二级（含 NMOS/PMOS 共源共栅）+ 密勒 Cc/Rz + 电阻检测 CMFB",
+  "ports": [
+    "INP",
+    "INN",
+    "OUT",
+    "IBIAS",
+    "VBC2",
+    "VBP",
+    "VBP2"
+  ],
+  "targets": {
+    "gain_db": 78.0,
+    "ugf_mhz": 500.0,
+    "pm_deg": 60.0,
+    "power_uw": 20000.0,
+    "vout_v": [
+      0.4,
+      1.4
+    ]
+  },
+  "corners": [
+    "tt/27/1.8",
+    "tt/27/1.62",
+    "tt/27/1.98",
+    "ss/125/1.62",
+    "ss/-40/1.62",
+    "ff/-40/1.98",
+    "ff/125/1.98"
+  ],
+  "reference": {
+    "skeleton": "教材图5.1 两级运放（折叠共源共栅 + 共源第二级 + 密勒）",
+    "metrics": {
+      "gain_db": 78.0,
+      "ugf_mhz": 500.0,
+      "pm_deg": 60.0
+    },
+    "seeds": [
+      "M1/M2 = 30u/1u",
+      "M3/M4 = 200u/2u",
+      "M6 = 32u/2u",
+      "M8 = 180u/2u"
+    ]
+  },
+  "start_sizes": {
+    "M1_M2_input": "8u/1u",
+    "M3_M4_mirror_load": "4u/2u",
+    "M5_tail": "16u/2u",
+    "M6_second_stage": "5u/1u",
+    "M7_PMOS_load": "20u/2u",
+    "Cc_pf": 0.5
+  },
+  "final_sizes": {
+    "M1_M2_input": "30u/1u",
+    "M3_M4_mirror_load": "200u/2u",
+    "M5_tail": "60u/1u",
+    "M6_second_stage": "32u/2u",
+    "M8_NMOS_cascode": "180u/2u",
+    "M7_PMOS_load": "180u/2u",
+    "M9_PMOS_cascode": "180u/2u",
+    "Cc_pf": 0.05,
+    "Rz_ohm": 1
+  },
+  "iterations": [
+    {
+      "step": 1,
+      "change": "简单两级（无共源共栅）",
+      "note": "增益上限 ~55 dB —— 单级差分对 36 dB + 共源 20 dB"
+    },
+    {
+      "step": 2,
+      "change": "第二级加共源共栅 M8/M9",
+      "note": "偏置接到 bulk 上（栅/体同线），VBP 完全无效：扫 0.84→1.14 V 输出只动 1 mV"
+    },
+    {
+      "step": 3,
+      "change": "修栅极走线（从左侧引出）",
+      "note": "偏置恢复作用；m6 仍被电流匹配钉在 0.17 V"
+    },
+    {
+      "step": 4,
+      "change": "按电流匹配方程重定尺寸（M6 32u、M8/M7/M9 180u）",
+      "note": "m6 抬到 0.458 V，工作点进饱和区"
+    },
+    {
+      "step": 5,
+      "change": "IREF 10→40 µA + 镜负载 200u/2u",
+      "note": "tt 增益跳到 83.69 dB（超过 78 dB 目标）"
+    },
+    {
+      "step": 6,
+      "change": "Cc/Rz 20 点扫描",
+      "note": "增益恒定 59.67 dB（另一配置）；Cc 对 GBW 影响仅 22%，证实主极点不在密勒环"
+    },
+    {
+      "step": 7,
+      "change": "7 corner",
+      "note": "tt 83.22 dB 达标，其余角因理想偏置对 VDD 不鲁棒而漂移"
+    }
+  ],
+  "corners_latest": {
+    "tt/27/1.8": {
+      "gain_db": 83.22,
+      "ugf_mhz": 109.56,
+      "pm_deg": 131.9,
+      "vout_v": 0.861,
+      "power_uw": 2460
+    },
+    "tt/27/1.62": {
+      "gain_db": 47.58,
+      "ugf_mhz": 91.13,
+      "pm_deg": 149.1,
+      "vout_v": 0.29,
+      "power_uw": 2010
+    },
+    "tt/27/1.98": {
+      "gain_db": 42.15,
+      "ugf_mhz": 78.5,
+      "pm_deg": 156.0,
+      "vout_v": 1.509,
+      "power_uw": 2740
+    },
+    "ss/125/1.62": {
+      "gain_db": 75.54,
+      "ugf_mhz": 80.15,
+      "pm_deg": 128.9,
+      "vout_v": 0.987,
+      "power_uw": 1680
+    },
+    "ss/-40/1.62": {
+      "gain_db": 61.32,
+      "ugf_mhz": 140.65,
+      "pm_deg": 134.3,
+      "vout_v": 1.281,
+      "power_uw": 1820
+    },
+    "ff/-40/1.98": {
+      "gain_db": 56.52,
+      "ugf_mhz": 137.37,
+      "pm_deg": 142.1,
+      "vout_v": 0.439,
+      "power_uw": 3620
+    },
+    "ff/125/1.98": {
+      "gain_db": 35.52,
+      "ugf_mhz": 59.91,
+      "pm_deg": 163.1,
+      "vout_v": 1.503,
+      "power_uw": 2700
+    }
+  },
+  "comparison": {
+    "vs_target": "增益 83.2 dB（tt）达成；GBW 110 MHz 仅为目标的 22%；PM 全部 ≥129°"
+  },
+  "outcome": {
+    "status": "partial",
+    "reason": "增益达标、GBW 差 4.5 倍；电源角工作点贴轨（理想固定偏置所致）",
+    "min_gain_db": 35.52,
+    "min_ugf_mhz": 59.91,
+    "min_pm_deg": 128.9,
+    "max_power_uw": 3620,
+    "vout_range_v": [
+      0.29,
+      1.509
+    ],
+    "alternate_verdict": "以达成的高增益/低功耗（83.2 dB、2.46 mW、PM 132°）作为可用工作点，GBW 缺口记为已知限制"
+  },
+  "artifacts": [
+    "book_circuits/b08_opamp/status_r13.md",
+    "book_circuits/b08_opamp/status_r15.md",
+    "book_circuits/b10_miller/result.md",
+    "signoff/book_circuits_signoff.md"
+  ],
+  "lessons": [
+    "nmos2v/pmos2v 的栅极与体端在同一水平线上，从栅极向右走线会短到 bulk（网表会显示栅极是悬空内部网）",
+    "第二级 m6 的电位由电流匹配钉死，不是“用 VBC2 设定”的自由变量；要抬高 m6 必须减小第二级电流或加宽 M6/M8",
+    "GBW 的主极点不在密勒环路上：Cc 缩小 20 倍只让 GBW 涨 22%，真正的限制是第一级输出节点电容",
+    "固定理想偏置电压在 VDD ±10% 时会让工作点贴轨，电源角必须在做了偏置网络之后才有意义"
+  ]
+}

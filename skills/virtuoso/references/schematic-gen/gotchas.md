@@ -47,3 +47,51 @@ Textbook range: 20–28 dB at minimum L, 30–40 dB at L≈0.5–1 µm, 40–50 
   (larger Cc or a nulling resistor Rz ≈ 1/gm) in the same iteration, or you trade "gain short" for "unstable".
 - **Polarity of a 5T OTA**: the non-inverting input is the one on the **diode side** (M1). Wiring INP to the
   mirror-output side gives phase 180° at DC — caught by the polarity gate, not by eyeballing the drawing.
+- **Negative numbers must use the `=` form.** `vcli schematic place --x -3.0` is rejected (`unexpected
+  argument '-3'`) because the value is parsed as an option; same for `set-param --value -10u`. Always write
+  `--x=-3.0` / `--value=-10u`. Silent-failure variant: with stderr redirected, a whole row of `place`
+  calls looks successful while the cellview stays empty — check `schematic list-instances` instead of trusting
+  exit codes.
+- **analogLib terminals: read them from symbol.oa, not from SKILL.** In IC617 the bridge returns
+  `inst~>instTerms` objects but every property access (`t~>name`, `t~>bBox`) errors, and `label-term`
+  only says "master has no terminal X". Fast oracle:
+  `strings /<master>/symbol.oa | grep -xE "[A-Za-z][A-Za-z0-9_]{0,11}" | sort -u` where
+  `AL=/home/EDA_TOOLS/Cadence/IC617/tools/dfII/etc/cdslib/artist/analogLib`. Result here: vcvs/vccs/switch/
+  cap/res/vpulse/vsin/vdc/idc all have **only PLUS and MINUS**; there is **no four-terminal ideal opamp**
+  in this analogLib — model the ideal stage in Spectre netlist mode instead.
+- **place fails silently — count instances, don't trust exit codes.** Building a two-device cell, the first
+  `place` (MN) failed while `check` still reported 4 errors and `netlist` still returned success; the
+  subcircuit simply contained one transistor. After every placement batch, assert
+  `schematic list-instances | count == expected` (devices + pins). In this session a TG needed 6 entries
+  (2 MOS + 4 pins); 5 exposed the dropped device.
+- **A wire that crosses a bulk pin shorts the net.** `Net "IN" shorted to net "gnd!"` came from an IN wire
+  running vertically through both transistors' `B` pins. Route the shared node around the bulks (IN over the
+  top, OUT under the bottom) and the check goes back to `(0 0)`.
+- **Do not measure a switch's Ron with an ideal current source.** A switch in series with an ideal
+  current source is a multi-solution structure: Spectre can settle on "switch off, current supplied
+  elsewhere". Measured on the same TG: current-source method read 89 kΩ while a 0 V ammeter source read
+  341 Ω (260× apart). Use a 0 V voltage source as the ammeter and sweep the input instead, plus a 1 GΩ
+  bleed resistor so the off-state node is not floating.
+- **Measuring a switch's Ron: three methods, only one is right.** (1) An ideal current source in series with
+  the switch is a multi-root circuit — Spectre settled on "switch off" and reported 89 kΩ where the true Ron
+  was ~340 Ω. (2) Clamping the output to 0 V with an ammeter fixes the root but changes the bias: an NMOS then
+  sees `Vgs = VDD` regardless of input level, so the Ron-vs-Vin curve is physically meaningless. (3) Correct:
+  keep the 10 µA source, add a **1 MΩ resistor from the switch output back to its input** (kills the
+  off-state root, negligible loading since Ron ≪ 1 MΩ), and compute `Ron = (V(in) − V(out)) / I`. With that
+  method the textbook behaviour reproduces cleanly: NMOS 60 Ω→56 kΩ, PMOS 86 Ω→36 kΩ, CMOS TG 57–124 Ω flat.
+  Always sanity-check the *clk level* too — one run silently used 0.9 V and the TG curve collapsed onto the
+  PMOS curve alone.
+- **Gate and body pins of 
+mos2v/pmos2v sit on the SAME horizontal line** (gate at the instance
+  origin, body at +0.25 in x). A bias wire drawn horizontally to the right from the gate will land on the
+  body instead: the netlist then shows e.g. `M7 (mp net23 vdd! VBP) pch` - the gate is a floating internal
+  net and the bias is on the bulk, so the device ignores the bias entirely (symptom: sweeping the bias
+  voltage changes the operating point by ~1 mV). Always route gate nets to the **left** (away from the body)
+  and verify the netlist shows the gate, not the fourth node, carrying the bias net:
+  `M7 (mp VBP vdd! vdd!)`.
+- **One cellview per script invocation.** Editing the DUT, saving, then opening the TESTBENCH and editing it in the
+  same script silently misfires: the second group of set-param calls can land on the wrong cellview, and
+  sim netlist returns createNetlist returned nil while the netlist FILE on disk stays the previous one. The
+  symptom is a whole sweep returning identical numbers (6 grid points, same gain/GBW/power). After every netlist,
+  verify freshness: stat -c %y the netlist file, or grep the key parameter line (e.g. IREF (...) isource dc=160u)
+  and confirm it reflects what you just set. Split cross-cell edits into separate script runs.

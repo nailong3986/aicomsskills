@@ -329,3 +329,25 @@ Propagation delay: <ns | Sensitivity: <mV | Power: <µW
 Metastability: recovery <1ns | Kickback: <mV
 Key: Speed and sensitivity, not linear gain
 ```
+## Common-mode feedback: the sign convention decides everything
+
+For a differential stage whose load is a **PMOS current source** (source at VDD, drain at the outputs), the CMFB
+error amplifier must be **non-inverting** with respect to the sensed common mode: when Vcm rises you need *less*
+PMOS current, which means a *higher* gate voltage, so the error amp is
+
+    E (vctrl 0 cms vref) vcvs gain=+20
+
+and the PMOS gates are driven from ``vctrl``. Flip that sign and the loop becomes positive feedback - the outputs
+sit on a rail. Measured on the same stage: 1.552 V output CM with the loop open (gate fixed at 0.9 V) vs 0.947 V
+with the loop closed around a 0.9 V reference.
+
+The same "which input is inverting" question bit the switched-capacitor integration (B12). Settle it with a DC
+sweep before closing any loop: sweep the input around Vcm and look at the output slope - a falling slope means
+that input is the INVERTING one.
+
+## CMFB tracking error is set by the error-amplifier gain
+
+With error-amp gain A_e the residual common-mode error is roughly Vref/A_e. Measured: +47 mV at A_e = 20 while
+Vcm tracked Vref with slope 1.000 from 0.60 V to 1.20 V. Raising A_e to 200 brings the offset to about 5 mV.
+Note the output CM was **independent of the input CM** (0.7 / 0.9 / 1.1 V gave the same result) - it is set by
+the load, which is exactly why CMFB is mandatory for any differential stage with a current-source load.

@@ -1,0 +1,152 @@
+{
+  "case_id": "diffamp-cs-load",
+  "date": "2026-12-06",
+  "pdk": "tsmc18rf",
+  "vdd_v": 1.8,
+  "cl_pf": 20.0,
+  "vcm_v": 0.9,
+  "topology_family": "NMOS 差分对 + PMOS 电流镜负载（电流源负载）+ NMOS 尾电流源 + NMOS 偏置二极管",
+  "ports": [
+    "INP",
+    "INN",
+    "OUT",
+    "IBIAS"
+  ],
+  "targets": {
+    "gain_db": 20.0,
+    "ugf_mhz": 1.0,
+    "pm_deg": 60.0,
+    "power_uw": 20000.0,
+    "vout_v": [
+      0.4,
+      1.4
+    ]
+  },
+  "corners": [
+    "tt/27/1.8",
+    "ss/125/1.62",
+    "ss/-40/1.62",
+    "ff/-40/1.98",
+    "ff/125/1.98",
+    "sf/27/1.8",
+    "fs/27/1.8"
+  ],
+  "reference": {
+    "skeleton": "5 管 OTA（差分对 + 镜负载 + 尾源）",
+    "metrics": {
+      "gain_db": 46.19,
+      "ugf_mhz": 1.302,
+      "pm_deg": 89.7
+    },
+    "seeds": [
+      "M1/M2 = 8u/1u",
+      "M3/M4 = 4u/2u",
+      "M5 = 16u/2u",
+      "M0 = 8u/2u"
+    ]
+  },
+  "start_sizes": {
+    "M1_M2_input": "8u/1u",
+    "M3_M4_mirror_load": "4u/2u",
+    "M5_tail": "16u/2u",
+    "M0_bias_diode": "8u/2u"
+  },
+  "final_sizes": {
+    "M1_M2_input": "8u/1u",
+    "M3_M4_mirror_load": "4u/2u",
+    "M5_tail": "16u/2u",
+    "M0_bias_diode": "8u/2u"
+  },
+  "iterations": [
+    {
+      "step": 1,
+      "change": "首次建图并跑 DC",
+      "note": "out = 0.945 V，器件全部饱和；无需改尺寸"
+    },
+    {
+      "step": 2,
+      "change": "AC 扫描 CL = 20 pF",
+      "note": "A0 = 46.19 dB、GBW = 1.302 MHz、PM = 89.7°"
+    },
+    {
+      "step": 3,
+      "change": "7 corner 签核",
+      "note": "全部达标；最差角 ss/125：43.43 dB / 1.046 MHz"
+    }
+  ],
+  "corners_latest": {
+    "tt/27/1.8": {
+      "gain_db": 46.19,
+      "ugf_mhz": 1.302,
+      "pm_deg": 89.7,
+      "vout_v": 0.945,
+      "power_uw": 54
+    },
+    "ss/125/1.62": {
+      "gain_db": 43.43,
+      "ugf_mhz": 1.046,
+      "pm_deg": 89.8,
+      "vout_v": 0.745,
+      "power_uw": 49
+    },
+    "ss/-40/1.62": {
+      "gain_db": 45.84,
+      "ugf_mhz": 1.544,
+      "pm_deg": 89.6,
+      "vout_v": 0.712,
+      "power_uw": 48
+    },
+    "ff/-40/1.98": {
+      "gain_db": 44.89,
+      "ugf_mhz": 1.599,
+      "pm_deg": 89.7,
+      "vout_v": 1.157,
+      "power_uw": 59
+    },
+    "ff/125/1.98": {
+      "gain_db": 44.2,
+      "ugf_mhz": 1.111,
+      "pm_deg": 89.8,
+      "vout_v": 1.194,
+      "power_uw": 59
+    },
+    "sf/27/1.8": {
+      "gain_db": 45.85,
+      "ugf_mhz": 1.278,
+      "pm_deg": 89.7,
+      "vout_v": 0.976,
+      "power_uw": 54
+    },
+    "fs/27/1.8": {
+      "gain_db": 44.46,
+      "ugf_mhz": 1.32,
+      "pm_deg": 89.7,
+      "vout_v": 0.893,
+      "power_uw": 54
+    }
+  },
+  "comparison": {
+    "vs_target": "增益 2.3 倍裕量、GBW 1.3 倍裕量、PM 89.7°（单极点）"
+  },
+  "outcome": {
+    "status": "pass",
+    "reason": "7/7 corner 全部达标",
+    "min_gain_db": 43.43,
+    "min_ugf_mhz": 1.046,
+    "min_pm_deg": 89.6,
+    "max_power_uw": 59,
+    "vout_range_v": [
+      0.712,
+      1.194
+    ],
+    "alternate_verdict": null
+  },
+  "artifacts": [
+    "book_circuits/README.md",
+    "reports_diffamp/电流源负载差分放大器_设计报告.docx"
+  ],
+  "lessons": [
+    "GBW ≈ gm1/(2πCL)：CL 从 3 pF 加到 20 pF 后，要看 gm1 而不是镜负载的 ro",
+    "单级结构只有主极点，PM 天然接近 90°"
+  ]
+}

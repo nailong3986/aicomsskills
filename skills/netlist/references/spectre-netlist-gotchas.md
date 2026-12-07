@@ -400,3 +400,57 @@ spectre -h resistor   # resistor element parameters
 - The PSF ASCII format may vary slightly between Spectre versions; always verify with
   a small test file
 - See also: `skill-shell-gotchas` for SKILL/IPC integration issues
+- **Ideal switches: use 
+elay, not 
+ch.** A MOSFET switch carries junction diodes and gmin paths; in a
+  switched-capacitor circuit with a floating op-amp input those paths create a spurious DC solution (measured:
+  the output solved to 90 kV). Spectre's relay is clean:
+  `S1 (n+ n- nc+ nc-) relay vt1=<off threshold> vt2=<on threshold> ro=<Ron> rc=<Roff>` and **vt1 must be
+  less than vt2**. Verified: control 1.8 V -> on (0.899 V through 1k), control 0 V -> off. cswitch does not
+  exist in MMSIM 15.10 (SFE-23), and the 4-node switch element parses but never turns on.
+- **SC gain topology decides what the output means.** Clamping the op-amp input to Vcm during the sampling
+  phase makes a *difference* stage: the output only responds to the change between two consecutive samples, so a
+  slow sine at 50 MHz clocking gives an apparent gain of -0.04. The textbook flip-around connection (C2's far
+  plate to Vref in phase 1, to the output in phase 2) gives `Vout = Vref + (C1/C2)(Vin - Vcm)` - measured 2.04
+  for C1/C2 = 2 pF/1 pF. If a gain stage measures near zero, check the topology before the sizing.
+- **When a simulation result is physically impossible, pin each element down with a minimal circuit first.**
+  Three one-minute tests (capacitor DC current, vcvs + resistor feedback, vcvs + capacitor feedback) ruled out
+  "wrong op-amp model" and "capacitors conduct at DC" in one pass instead of hours of guessing on the full
+  circuit.
+- **Measure a switched switch only inside its ON phase.** A transient that keeps the clock running averages the
+  off-state into the on-state: the first B7 extraction reported 12-25 kOhm for a 14 Ohm switch because the
+  averaging window covered both phases. Filter by the clock phase (e.g. `60 ns < t % 100 ns < 85 ns`) or by the
+  phi2 waveform before computing `Ron = (Vin - Vout)/I`.
+- **Bootstrap can be prototyped behaviourally before building the 6-transistor charge pump.** Drive the switch
+  gate with `vg = vin + VOFF` where VOFF is a pulse that is VDD during the on phase (`EIN (intrack 0 in 0)
+  vcvs gain=1` plus `VOFF (vg intrack) vsource type=pulse ...`). This isolates the physics (constant Vgs ->
+  flat Ron: 14-27 Ohm from 0.2 to 1.7 V) from the charge-pump design, and gives a clean control experiment:
+  the same NMOS with gate tied to VDD goes 20 Ohm -> 51.8 kOhm over the same input range.
+- **Hand-written `.scs` files often lack a trailing newline; appending an analysis then silently swallows it.**
+  ``echo "dcOp dc" >> netlist.scs`` produced ``save ...c2rnndcOp dc`` - the analysis never ran and only the
+  results of the analyses already present showed up (symptom: ``psf/`` contains ``tran1.tran.tran`` but no
+  ``dcOp.dc``). Always append with a heredoc (it starts on its own line):
+  ``cat >> netlist.scs <<'EOF'`` ... ``EOF``, or run ``printf '\n' >>`` first and verify with ``tail -3 file | cat -A``.
+- **A loop of ideal voltage sources solves to zero, not to an error.** Building a behavioural op-amp as
+  ``Ed`` (differential gain) -> ``Ep``/``En`` (CM adder, referenced to a CM node) -> CMFB error amp driving that
+  same CM node gives a ring of ideal ``vcvs`` elements with no impedance: Spectre returns every node as 0 V
+  (``outp = outn = vcmo = cm = -5e-9``) instead of complaining. Fix: put a series resistance in the error-amp
+  output AND a resistive load from the CM node to ground, so the loop has a unique solution.
+- **An SC gain stage whose op-amp input is left floating during the sampling phase gives exactly zero
+  differential output.** In a flip-around switched-capacitor amplifier the summing node must be *reset to the
+  reference/common mode* while the input capacitor charges (a switch from the op-amp input to Vcm, closed in
+  phase 1). Without it the input pair's node has no reference, the sampled charge carries no information, and
+  ``Vout_diff`` comes out as 0.000 regardless of the input. This cost three rounds on the B12 integration - the
+  tell-tale sign is a healthy common mode (CM feedback working) together with a dead differential output.
+- **Ideal voltage-source outputs absorb the feedback charge.** A behavioural differential op-amp built from
+  ``vcvs`` elements has zero output impedance, so during the amplifying phase it can swallow the charge on the
+  feedback capacitors and short the differential voltage to zero. Give each output a series resistance plus a
+  load capacitor (1 kOhm + a few pF is enough) so the output behaves like an amplifier output.
+- **A mistyped node name is a floating node, and a floating reference silently zeroes a feedback loop.** ``ECM
+  (vcmx 0 vref cm)`` against a source defined on node ``ref`` made the CMFB compare against 0 V: the loop drove
+  itself to zero while reporting 0 errors. Spectre does say ``No DC path from node `vref' to ground`` - treat
+  that notice as an error, it is usually a typo or a missing source.
+- **An explicit ``save`` statement REPLACES the default save-everything behaviour.** Adding ``save VDD:p`` to get
+  the supply current made the AC file contain only ``VDD:p`` - no ``out`` node at all - so every metric parser
+  reported "no AC data" while spectre logged 0 errors. Always list every signal you need:
+  ``save out VDD:p``. Symptom to remember: the AC file exists, the run is clean, but the node you want is absent.

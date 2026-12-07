@@ -1,0 +1,108 @@
+{
+  "case_id": "switch-ron-bootstrap",
+  "date": "2026-12-06",
+  "pdk": "tsmc18rf",
+  "vdd_v": 1.8,
+  "cl_pf": null,
+  "vcm_v": null,
+  "topology_family": "NMOS/PMOS 单管开关、CMOS 传输门、栅压自举开关",
+  "ports": [
+    "IN",
+    "OUT",
+    "CLK",
+    "CLKB"
+  ],
+  "targets": {
+    "ron_flat": true,
+    "ron_max_ohm": 200.0
+  },
+  "corners": [
+    "tt/27/1.8"
+  ],
+  "reference": {
+    "skeleton": "教材 4.3/4.3.6/4.3.7 三种开关",
+    "metrics": {
+      "nmos_low_v": 60,
+      "pmos_high_v": 86,
+      "tg_flat": 124
+    },
+    "seeds": [
+      "NMOS 10u/0.18u",
+      "PMOS 30u/0.18u"
+    ]
+  },
+  "start_sizes": {
+    "MN_tg": "10u/0.18u",
+    "MP_tg": "30u/0.18u",
+    "MN_bootstrap": "30u/0.18u"
+  },
+  "final_sizes": {
+    "MN_tg": "10u/0.18u",
+    "MP_tg": "30u/0.18u",
+    "MN_bootstrap": "30u/0.18u"
+  },
+  "iterations": [
+    {
+      "step": 1,
+      "change": "用理想电流源测 Ron",
+      "note": "多解：解到“开关截止”分支，报 89 kΩ（真值 ~340 Ω）"
+    },
+    {
+      "step": 2,
+      "change": "改用 0 V 电压源当电流表",
+      "note": "根唯一但偏置错了：NMOS 的 Vgs 恒为 VDD，与输入电平无关"
+    },
+    {
+      "step": 3,
+      "change": "改为 10 µA + 1 MΩ 跨接 out→in",
+      "note": "正确：NMOS 60 Ω→56 kΩ、PMOS 86 Ω→36 kΩ、TG 57–124 Ω"
+    },
+    {
+      "step": 4,
+      "change": "CMOS 传输门先测出与 PMOS 完全重合",
+      "note": "clk 停在 0.9 V 未恢复，NMOS 全程关闭"
+    },
+    {
+      "step": 5,
+      "change": "栅压自举（行为级 vg = vin + VDD）",
+      "note": "Ron 14–27 Ω 全程平坦；对照普通开关 20 Ω→51.8 kΩ"
+    }
+  ],
+  "corners_latest": {
+    "tt/27/1.8": {
+      "nmos_ron_ohm": [
+        60,
+        55762
+      ],
+      "pmos_ron_ohm": [
+        86,
+        35653
+      ],
+      "tg_ron_ohm": [
+        57,
+        124
+      ],
+      "bootstrap_ron_ohm": [
+        14,
+        27
+      ]
+    }
+  },
+  "comparison": {
+    "vs_plain": "自举把 1.4 V 处的 Ron 从 22.9 kΩ 压到 21 Ω（1094 倍）"
+  },
+  "outcome": {
+    "status": "pass",
+    "reason": "三种开关 Ron 曲线与自举平坦性均验证",
+    "alternate_verdict": null
+  },
+  "artifacts": [
+    "book_circuits/fig_ron_three.png",
+    "book_circuits/b07_bootstrap/fig_bootstrap_ron.png"
+  ],
+  "lessons": [
+    "测开关 Ron 不能用理想电流源串联（多解），也不能把输出钳到 0 V（偏置错）",
+    "测 Ron 只能取导通相窗口，平均窗口会把关断相算进去",
+    "理想开关用 Spectre 的 relay（vt1 < vt2），nch 的结二极管会造伪直流通路"
+  ]
+}

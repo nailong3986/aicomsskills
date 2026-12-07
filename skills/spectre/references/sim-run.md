@@ -282,3 +282,19 @@ ENOB cost of enabling noise on a 11-bit SAR: roughly −0.3 to −0.5 bit
   strobed values. **Fix**: either Python-strobe yourself with
   `np.searchsorted(t, k/Fs + offset)`, or use `strobeoutput=strobeonly`
   (which DOES work and shrinks the PSF ~1500×).
+## Corner sweeps on tsmc18rf: check which sections actually exist
+
+
+f018.scs carries 	t/ss/ff with many suffixes (_3v, _na, _m, _bip, _res, _mim, ...), but the
+skew corners sf/s are **incomplete** - e.g. sf_bip, sf_bip3, sf_res, sf_mim are missing. A blanket
+sed 's/section=tt/section=sf/g' therefore fails with a wall of No section found errors (13+ per netlist).
+Two practical options:
+
+1. Replace only the **first** device-model include line (sed '0,/section=tt$/s//section=sf/'), and leave the
+   auxiliary sections (bip/res/mim/dio) at 	t - they do not affect the MOS devices.
+2. If a full 7-corner matrix is required, substitute two extra **supply corners** (	t at VDD +/-10 %) for the
+   missing skew corners, and state the PDK limitation in the report.
+
+Also: when the bias pins are driven by **ideal voltage sources**, VDD +/-10 % swings the operating point hard
+(measured: Vout 0.31 V at 1.62 V, 1.18 V at 1.8 V, 1.52 V at 1.98 V) because the PMOS Vsg tracks VDD while the
+NMOS side does not. Supply corners are only meaningful once the biases come from a real mirror that tracks VDD.
