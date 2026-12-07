@@ -368,3 +368,22 @@ Effect measured on the two-stage opamp: replacing the fixed VBP with the self-ge
 (83.2 -> 82.8 dB) and halved the supply-corner output drift (span 1.22 V -> 0.80 V). The residual drift came from
 the two cascode gate biases that were still ideal - a reminder that *every* bias pin has to come from the network,
 not just the dominant one.
+## A diode + mirror bias with a fixed reference current is NOT temperature-flat
+
+Replacing an ideal bias with a diode plus a mirror fixes the *supply* sensitivity (measured: output span across
+VDD +/-10 % went from 1.22 V to 0.80 V, tt gain unchanged at 82.8 dB) but it does **not** fix temperature: with a
+40 uA ideal reference the PMOS diode's Vsg drifts with temperature, the operating point walks from 0.28 V at
+-40 C to 1.32 V at 125 C and the devices leave saturation (gain 82.8 dB -> 43-48 dB). Seven-corner table:
+
+| corner | Vout | gain |
+|---|---|---|
+| tt/27/1.8 | 0.678 V | 82.8 dB |
+| tt/-40/1.8 | 0.279 V | 45.5 dB |
+| tt/125/1.8 | 1.322 V | 43.4 dB |
+| ss/-40/1.62 | 1.430 V | 47.9 dB |
+| ss/125/1.62 | 1.322 V | 41.6 dB |
+| ff/-40/1.98 | 0.217 V | 32.2 dB |
+| ff/125/1.98 | 1.261 V | 46.5 dB |
+
+A bias that is flat over both PVT axes needs a **ratio-based (beta-multiplier) or PTAT reference** so that the
+Vsg drift cancels; a fixed-current diode only sets the bias at one temperature.
