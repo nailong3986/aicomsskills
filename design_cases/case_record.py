@@ -441,6 +441,28 @@ def cmd_cite(a):
     print("\n".join(lines))
 
 
+def cmd_lint(a):
+    """列出历史缺口：没有 signoff_corners 的 case、PASS 但角数据不足的 case。"""
+    legacy, broken = [], []
+    for c in all_cases():
+        so = c.get("signoff_corners")
+        data = c.get("corners_latest") or {}
+        if so is None:
+            legacy.append(c["case_id"])
+            continue
+        if c.get("outcome", {}).get("status") == "PASS":
+            missing = [x for x in so if x not in data]
+            if len(so) < 7 or missing:
+                broken.append(f"{c['case_id']}: declared {len(so)}, missing {missing}")
+    print(f"legacy (no signoff_corners): {len(legacy)}")
+    for n in legacy:
+        print(f"  - {n}")
+    print(f"PASS-but-incomplete: {len(broken)}")
+    for b in broken:
+        print(f"  ! {b}")
+    return 0 if not broken else 1
+
+
 def main():
     p = argparse.ArgumentParser(description="design case recorder")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -478,6 +500,9 @@ def main():
     ct.add_argument("--lesson", dest="index", type=int, default=None)
     ct.add_argument("--iter", type=int, default=None)
     ct.set_defaults(func=cmd_cite)
+
+    li = sub.add_parser("lint", help="报告历史缺口（缺 signoff_corners / PASS 但缺角）")
+    li.set_defaults(func=cmd_lint)
 
     a = p.parse_args()
     a.func(a)

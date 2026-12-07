@@ -124,7 +124,7 @@
       "note": "7 corners: CM -10..+2 mV, gain 1.86-1.97"
     }
   ],
-  "corners_latest": {
+  "corners_v1_5corners": {
     "tt/27/1.8": {
       "cm_err_mv": 5,
       "gain": 1.93
@@ -178,7 +178,7 @@
     "A common-mode loop can only pull the node one way: the softening element must drift opposite to the loop's authority direction, or it fails at the worst corner",
     "All seven corners pass only after: reverse-solving the set points, a diode-stack softening element aligned against the corner drift, and a longer-L second stage"
   ],
-  "corner_latest": {
+  "corners_latest": {
     "tt/27/1.8": {
       "cm_err_mv": -7,
       "gain": 1.96

@@ -11,7 +11,7 @@
 | diode-load-diffamp | tsmc18rf | PASS | 5 | 7 | MOS 二极管负载差分对（单级）+ 输出泄放电流源；NMOS 偏置镜，testb |
 | fixture-fail-single-stage | fixture-pdk | FAIL | 2 | 2 | 五管 OTA（NMOS 差分对 + PMOS 镜像负载 + NMOS 尾电流源） |
 | fixture-pass-two-stage | fixture-pdk | PASS | 3 | 7 | 两级米勒运放（NMOS 输入对 + PMOS 镜像负载 + NMOS 共源第二级 |
-| full-real-sc-amp | tsmc18rf | PASS | 10 | 5 | 全真实器件翻转式 SC 采样保持：真实 CMOS 传输门 + 晶体管级全差分两级 |
+| full-real-sc-amp | tsmc18rf | PASS | 10 | 7 | 全真实器件翻转式 SC 采样保持：真实 CMOS 传输门 + 晶体管级全差分两级 |
 | gmid-flow-two-stage | tsmc18rf | IN-PROGRESS | 5 | 1 | 两级运放（NMOS 差分对 + PMOS 镜负载 + NMOS 共源第二级 +  |
 | opamp15-fc-rebuild | tsmc18rf | IN-PROGRESS | 7 | 7 | 15 管两级运放：NMOS 差分对 + PMOS 镜像负载 + NMOS 共源第 |
 | ota5t-single-stage | tsmc18rf | FAIL | 5 | 7 | 五管 OTA：NMOS 差分输入对 + PMOS 电流镜负载 + NMOS 尾电 |

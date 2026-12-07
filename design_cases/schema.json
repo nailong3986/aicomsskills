@@ -4,6 +4,7 @@
   "description": "一次设计会话的因果链记录。用法见 design_cases/case_record.py 与 virtuoso-cli/AGENTS.md 工作流程第 3/10 步。",
   "type": "object",
   "required": [
+    "schema_version",
     "case_id",
     "pdk",
     "topology_family",
@@ -13,6 +14,7 @@
     "outcome"
   ],
   "properties": {
+    "schema_version": { "const": 2 },
     "case_id": {
       "type": "string",
       "description": "必须等于文件名（去 .json）"
