@@ -536,3 +536,20 @@ switch.
 Fixes to try, in order: a high-value DC path from the op-amp input to Vcm (10 Mohm, time constant >> clock period),
 or a genuine input-common-mode servo (sense the first-stage input CM and drive the tail), both without touching the
 SC network itself.
+## For SC virtual-ground nodes, the input pair polarity is a design variable
+
+An SC amplifier's summing node is a floating gate node whose voltage is set by charge, and in this 0.18 um process it
+swings LOW during the amplifying phase. With an NMOS input pair (Vth 0.49 V) the node measured -0.13 V in phi2 and
+0.72-0.77 V in phi1 - the pair was off, the first stage railed and the differential gain was exactly zero.
+
+Switching the first stage to a **PMOS input pair** (40u/0.5u, NMOS current-source loads) fixed it outright:
+
+| input pair | node in phi1 | node in phi2 |
+|---|---|---|
+| NMOS | 0.72-0.77 V | -0.13 V (off) |
+| PMOS | 0.900 V | 0.970 V (true virtual ground) |
+
+So when an SC loop "has no differential gain" while its output common mode is fine, check the summing-node voltage
+against the input pair's common-mode range before touching compensation. A 10 Mohm DC path to Vcm does not help -
+it sets the average but not the instantaneous swing - and widening the reset switch from 10u to 40u moved the reset
+value only 0.05 V.
