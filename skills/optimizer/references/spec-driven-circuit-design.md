@@ -604,3 +604,22 @@ free** - it drifts until one device hits the triode edge, which is exactly what 
 So "currents match" is not the criterion; the criterion is that every device is in saturation at a *defined* node
 voltage. A differential stage needs common-mode feedback on **its own output as well** - not just on the amplifier
 output. Realise the first-stage CMFB before touching the second stage's sizes.
+## A first-stage CMFB is what finally biased the two-stage op-amp
+
+Adding a continuous common-mode loop around the **first stage's** output (100 kOhm sense from o1p/o1n, error
+amplifier driving the PMOS load gate, target 1.1 V) turned nine triode/off devices into nine saturated ones:
+
+| device | before | after |
+|---|---|---|
+| input pair | vds 0.026 V (triode) or 1.55 V (loads in triode) | 0.866 V, saturated |
+| mirror loads | -0.030 V (triode) | -0.651 V, saturated |
+| tail | 0.157 V (triode) | 0.283 V, saturated |
+| second stage | 7 nA (off) | 1.35 V, saturated |
+| PMOS loads | -0.011 V (triode) | -0.451 V, saturated |
+
+The op-amp then measured, in a differential closed loop (R2/R1 = 10k/10k, i.e. gain -1), a slope of **-0.974** on a
+DC sweep of the differential input (+/-2 mV) - a 2.6 % error, implying about 38x (32 dB) open-loop gain. Note the
+first-stage CMFB gain matters: with A1 = 30 the same circuit diverged (nodes ran to -37 V); A1 = 1 was stable.
+
+So the build order is: bias every stage first (per-device dump), give **each** differential node its own common-mode
+loop, and only then close the switched-capacitor signal loop.
