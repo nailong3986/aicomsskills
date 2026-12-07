@@ -1,0 +1,130 @@
+{
+  "case_id": "bias-and-sc-cmfb",
+  "date": "2026-12-06",
+  "pdk": "tsmc18rf",
+  "vdd_v": 1.8,
+  "cl_pf": 3.0,
+  "vcm_v": 0.9,
+  "topology_family": "电阻参考 + 二极管堆 + 镜像的完整偏置网络；对称开关共模反馈（SC-CMFB）",
+  "ports": [
+    "INP",
+    "INN",
+    "OUTP",
+    "OUTN"
+  ],
+  "targets": {
+    "bias_flat_pct": 5.0,
+    "cm_error_mv": 50.0
+  },
+  "corners": [
+    "tt/27/1.8",
+    "tt/-40/1.8",
+    "tt/125/1.8",
+    "ss/-40/1.62",
+    "ss/125/1.62",
+    "ff/-40/1.98",
+    "ff/125/1.98"
+  ],
+  "reference": {
+    "skeleton": "书 5.3.1 图5.14/5.15 偏置 + 图5.17/5.18 对称开关 CMFB",
+    "metrics": {
+      "bias_flat_pct": 5.0
+    },
+    "seeds": [
+      "RREF=22k",
+      "M0=4u/2u",
+      "M5=14u/0.5u",
+      "MBP=8u/0.5u"
+    ]
+  },
+  "start_sizes": {
+    "RREF_ohm": 22000,
+    "M0_diode": "4u/2u",
+    "M5_tail": "14u/0.5u",
+    "MBP_PMOS_diode": "8u/0.5u",
+    "MBN_sink": "4u/2u",
+    "Cs_pf": 2.0,
+    "Chold_pf": 1.0
+  },
+  "final_sizes": {
+    "RREF_ohm": 22000,
+    "M0_diode": "4u/2u",
+    "M5_tail": "14u/0.5u",
+    "MBP_PMOS_diode": "8u/0.5u",
+    "MBN_sink": "4u/2u",
+    "Cs_pf": 2.0,
+    "Chold_pf": 1.0,
+    "Rnom_ohm": 1000000000.0
+  },
+  "iterations": [
+    {
+      "step": 1,
+      "change": "搭完整偏置网络（1 电阻 + 4 管替掉 3 个理想源）",
+      "status": "PASS",
+      "worst": "无",
+      "note": "ibias 跨 7 角 0.775–0.826 V（±3.2%），vbp 随 VDD 跟踪"
+    },
+    {
+      "step": 2,
+      "change": "跑 7 角看输出共模",
+      "status": "FAIL",
+      "worst": "输出 0.217–1.512 V",
+      "note": "偏置节点稳了，但输出共模由第二级栅压决定，仍会跑"
+    },
+    {
+      "step": 3,
+      "change": "加被动 SC-CMFB（Chold 10 pF）",
+      "status": "IN-PROGRESS",
+      "worst": "40 µs 只走到 0.187 V",
+      "note": "方向正确但极慢"
+    },
+    {
+      "step": 4,
+      "change": "Chold 降到 1 pF 提速",
+      "status": "FAIL",
+      "worst": "稳态误差 −713 mV",
+      "note": "RNOM 10 MΩ 要求持续误差电流，环路饱和"
+    },
+    {
+      "step": 5,
+      "change": "RNOM 1 GΩ + 第二级重定尺寸",
+      "status": "IN-PROGRESS",
+      "worst": "稳态误差 −497 mV",
+      "note": "收敛但偏移仍在；被动倾倒结构无虚地是根因"
+    }
+  ],
+  "corners_latest": {
+    "tt/27/1.8": {
+      "ibias_v": 0.804,
+      "vbp_v": 1.047,
+      "idd_ma": 4.55,
+      "gain_db": 45.23,
+      "ugf_mhz": 202.8
+    }
+  },
+  "comparison": {
+    "vs_ideal_bias": "偏置节点稳定性显著改善（ibias ±3.2%），但输出共模仍需 CMFB 才能定住"
+  },
+  "outcome": {
+    "status": "IN-PROGRESS",
+    "reason": "偏置网络达标；SC-CMFB 方向正确但被动倾倒结构有 ~0.5 V 稳态偏差",
+    "min_gain_db": 23.54,
+    "min_ugf_mhz": 76.5,
+    "min_pm_deg": null,
+    "max_power_uw": 5790,
+    "vout_range_v": [
+      0.217,
+      1.512
+    ],
+    "alternate_verdict": "偏置网络部分作为交付；CMFB 待加积分放大器"
+  },
+  "artifacts": [
+    "book_circuits/s53_bias_cmfb/s531_result.md",
+    "book_circuits/s53_bias_cmfb/s532_result.md"
+  ],
+  "lessons": [
+    "偏置网络定的是直流电流，定不住输出共模——后者要 CMFB",
+    "被动电荷倾倒的 CMFB 平衡条件是“净电荷为零”，一旦有泄漏路径就不等于 CM=Vref",
+    "把 vref 当网络名用却没有对应电压源，会让开关连到悬空节点（本项目已第三次踩到）"
+  ]
+}

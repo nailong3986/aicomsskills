@@ -1,0 +1,131 @@
+{
+  "case_id": "gmid-flow-two-stage",
+  "date": "2026-12-06",
+  "pdk": "tsmc18rf",
+  "vdd_v": 1.8,
+  "cl_pf": 3.0,
+  "vcm_v": 0.9,
+  "topology_family": "两级运放（NMOS 差分对 + PMOS 镜负载 + NMOS 共源第二级 + PMOS 电流源负载 + 密勒 Cc），尺寸由 tsmc18rf 的 gm/Id 查找表按五步流程定出",
+  "ports": [
+    "INP",
+    "INN",
+    "OUT",
+    "VBP",
+    "VBN"
+  ],
+  "targets": {
+    "gain_db": 78.0,
+    "ugf_mhz": 500.0,
+    "pm_deg": 60.0,
+    "cl_pf": 3.0
+  },
+  "corners": [
+    "tt/27/1.8",
+    "tt/-40/1.8",
+    "tt/125/1.8",
+    "ss/-40/1.62",
+    "ss/125/1.62",
+    "ff/-40/1.98",
+    "ff/125/1.98"
+  ],
+  "reference": {
+    "skeleton": "书 5.2.3 五步流程 + 500 MHz/78 dB 指标",
+    "metrics": {
+      "gain_db": 78.0,
+      "ugf_mhz": 500.0
+    },
+    "seeds": [
+      "L_group=0.5um",
+      "gmid_input=8",
+      "Cc=0.7p"
+    ]
+  },
+  "start_sizes": {
+    "M1_M2_input": "16u/0.5u",
+    "M3_M4_mirror": "80u/0.5u",
+    "M5_tail": "32u/0.5u",
+    "M6_second": "36u/0.5u",
+    "M7_PMOS_load": "680u/0.5u",
+    "Cc_pf": 0.7
+  },
+  "final_sizes": {
+    "M1_M2_input": "16u/0.5u",
+    "M3_M4_mirror": "80u/0.5u",
+    "M5_tail": "32u/0.5u",
+    "M6_second": "36u/0.5u",
+    "M7_PMOS_load": "680u/0.5u",
+    "Cc_pf": 0.7
+  },
+  "iterations": [
+    {
+      "step": 1,
+      "change": "建 gm/Id 查找表（NMOS/PMOS × 4 个 L，408 点）",
+      "status": "PASS",
+      "worst": "无",
+      "note": "tsmc18rf 的 fT：L=0.18u 24.4 GHz，L=2u 0.52 GHz"
+    },
+    {
+      "step": 2,
+      "change": "按五步流程定尺寸（gm1=2.2 mS、gm/Id=8、L=0.5u、Id=275uA、W=16u）",
+      "status": "PASS",
+      "worst": "无",
+      "note": "查表直接给出 W，不需要试错"
+    },
+    {
+      "step": 3,
+      "change": "首版实测",
+      "status": "FAIL",
+      "worst": "增益 −5.8 dB、Idd 43 mA",
+      "note": "子电路引脚大小写不一致（VBP vs vbp）导致两个偏置节点悬空"
+    },
+    {
+      "step": 4,
+      "change": "修正引脚大小写 + 修正偏置电压",
+      "status": "FAIL",
+      "worst": "输出贴轨 0.055 V",
+      "note": "第二级 M6 的 Vgs 由第一级输出电平决定，电流失配 7 倍"
+    },
+    {
+      "step": 5,
+      "change": "按实际 Vout1 反算第二级尺寸",
+      "status": "PASS",
+      "worst": "输出点 1.23 V 偏高",
+      "note": "增益 59.6 dB、GBW 290 MHz（vs L=2µm 组的 110 MHz）"
+    }
+  ],
+  "corners_latest": {
+    "tt/27/1.8": {
+      "gain_db": 59.56,
+      "ugf_mhz": 290.28,
+      "pm_deg": 203.4,
+      "vout_v": 1.2256
+    }
+  },
+  "comparison": {
+    "vs_L2um_group": "GBW 110→290 MHz（×2.65），增益 83.2→59.6 dB（−23.6 dB），正是查表预测的 fT×10 / 本征增益÷2.9 的交换"
+  },
+  "outcome": {
+    "status": "IN-PROGRESS",
+    "reason": "GBW 290 MHz 达成目标的 58%；输出直流点未居中；PM 在过阻尼下不可按相位交点法读",
+    "min_gain_db": 59.56,
+    "min_ugf_mhz": 290.28,
+    "min_pm_deg": null,
+    "max_power_uw": 8500,
+    "vout_range_v": [
+      0.34,
+      1.23
+    ],
+    "alternate_verdict": "以 GBW ×2.65 的提升与可解释的增益代价作为阶段成果"
+  },
+  "artifacts": [
+    "book_circuits/s52_gmid/result.md",
+    "book_circuits/s52_gmid/s523_result.md",
+    "process_data/tsmc18rf/gmid_table.csv",
+    "figures/gmid_nmos.png"
+  ],
+  "lessons": [
+    "Spectre 网表模式可直接 save 器件工作点参数（M1:gm 等），无需 Ocean 即可建 gm/Id 表",
+    "子电路引脚名必须与内部节点名大小写一致，否则节点悬空、电流错一到两个数量级",
+    "第二级的 Vgs 由第一级的输出电平决定，必须按实测 Vout1 反算 W，不能用设计 Vov"
+  ]
+}
